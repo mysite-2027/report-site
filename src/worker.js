@@ -57,6 +57,7 @@ async function trackVisit(req, env, page) {
   if (!ua || BOT.test(ua)) return;
   const day = riyadhDay(), vh = (await sha((req.headers.get("cf-connecting-ip") || "") + "|" + ua + "|" + day + "|v1")).slice(0, 16);
   await env.DB.prepare("INSERT INTO visits(day,page,vh,n) VALUES(?,?,?,1) ON CONFLICT(day,page,vh) DO UPDATE SET n=n+1").bind(day, page, vh).run();
+  try { const cf = req.cf || {}; if (cf.country || cf.city) await env.DB.prepare("INSERT OR IGNORE INTO visit_city(day,page,vh,country,city) VALUES(?,?,?,?,?)").bind(day, page, vh, cf.country || null, cf.city || null).run(); } catch (e) { }
   if (Math.random() < 0.03) { try { await trafficCheck(env); } catch (e) { } }
 }
 const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600 * 1000).toISOString().slice(0, 10);
@@ -78,6 +79,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS trials(email TEXT PRIMARY KEY,ts INTEGER,iph TEXT)`,
   `CREATE TABLE IF NOT EXISTS reminders(user_id INTEGER,expires_at INTEGER,PRIMARY KEY(user_id,expires_at))`,
   `CREATE TABLE IF NOT EXISTS usage(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,user_id INTEGER NOT NULL,n INTEGER DEFAULT 0,PRIMARY KEY(day,form,kind,user_id))`,
+  `CREATE TABLE IF NOT EXISTS visit_city(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,country TEXT,city TEXT,PRIMARY KEY(day,page,vh))`,
   `CREATE TABLE IF NOT EXISTS demo_dl(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,form,kind,vh))`,
   `CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,page,vh))`,
   `CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY,dept TEXT DEFAULT '',school TEXT DEFAULT '',principal TEXT DEFAULT '',gv TEXT DEFAULT '',updated_at INTEGER)`
@@ -598,9 +600,10 @@ async function api(req, env, ctx, url, p) {
       const fun = await q("SELECT kind,COUNT(*) c FROM events WHERE ts>? AND kind IN('trial_start','signup_request','signup_approved') GROUP BY kind", since);
       const dl = await q("SELECT form,kind,COUNT(*) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY form,kind", d30);
       const dlt = await q("SELECT kind,COUNT(*) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY kind", d30);
+      const vc = await q("SELECT country,city,COUNT(DISTINCT CASE WHEN page='demo' THEN day||vh END) demo,COUNT(DISTINCT day||vh) allv FROM visit_city WHERE day>=? GROUP BY country,city ORDER BY demo DESC,allv DESC LIMIT 25", d30);
       const load = await trafficStats(env);
       const dl1 = await q("SELECT COUNT(*) u FROM demo_dl WHERE day=?", today);
-      return json({ forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
+      return json({ forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, vc, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
     }
     if (p === "/api/admin/events" && m === "GET") {
       const lim = Math.min(1000, Math.max(50, +new URL(req.url).searchParams.get("limit") || 150));
