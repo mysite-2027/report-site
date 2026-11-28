@@ -250,7 +250,7 @@ async function api(req, env, ctx, url, p) {
   }
 
   if (p === "/api/trial" && m === "POST") {
-    return json({ error: "التجربة المجانية غير متاحة. يمكنك تجربة النماذج بعلامة مائية من صفحة المعرض." }, 404);
+    return json({ error: "التجربة المجانية غير متاحة. يمكنك معاينة النماذج وتجربة «تحليل الدرجات» مجانًا من صفحة المعرض." }, 404);
     const b = await body(req), now = Date.now(), email = String(b.email || "").trim().toLowerCase(),
       name = String(b.name || "").trim().slice(0, 60), pw = String(b.password || ""), code = String(b.code || "").trim();
     if (!okEmail(email) || name.length < 2 || pw.length < 8 || pw.length > 100) return json({ error: "اكتب اسمك وبريدك، وكلمة مرور من 8 أحرف على الأقل" }, 400);
@@ -655,10 +655,10 @@ const DEMO_BODY = `var s=document.createElement("style");
 s.textContent=WMX+DEMO_CSS;
 document.head.appendChild(s);
 var n=document.createElement("div");n.className="demo-note";n.setAttribute("data-html2canvas-ignore","true");
-n.innerHTML=MSG+' <a href="/subscribe">اشترك للنسخة الكاملة</a>';
+n.innerHTML=MSG+' <a href="/subscribe">'+LNK+'</a>';
 document.body.insertBefore(n,document.body.firstChild);
 `;
-const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var live=/\\/demo\\/analysis$/.test(cs[g].getAttribute("href"));var bd=document.createElement("span");bd.textContent=live?"تجربة مباشرة":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
+const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var live=/\\/demo\\/analysis$/.test(cs[g].getAttribute("href"));var bd=document.createElement("span");bd.textContent=live?"مجاني":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
 const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z]+)/)||[])[1];if(!F)return;var last="";
 function send(k){try{fetch("/api/demo-track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({form:F,kind:k}),keepalive:true})}catch(e){}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#pdf,#word");if(b)last=b.id},true);
@@ -666,10 +666,10 @@ var pm=document.getElementById("pm")||document.getElementById("msg");
 if(pm)new MutationObserver(function(){var t=pm.textContent||"";if(/^تم تجهيز/.test(t)&&(last==="pdf"||last==="word")){send(last);last=""}}).observe(pm,{childList:true,characterData:true,subtree:true})})();`;
 function demoJs(f) {
   const preview = !!PREVIEW_DATA[f], gallery = !f;
-  const msg = gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مباشرة مجانًا وبدون تسجيل."
+  const msg = gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مجانًا وبدون علامة مائية وبدون تسجيل."
     : preview ? "معاينة جاهزة ببيانات تجريبية، ويمكن بعد الاشتراك تغيير الصيغة بين مؤنث ومذكر. جرّب «تحليل الدرجات» مباشرة مجانًا."
-    : "تجربة مباشرة: اضغط «بيانات تجريبية» أو اكتب درجاتك، وسيُحفظ التقرير بعلامة مائية.";
-  return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN ? "WM_STRONG" : "WM_LIGHT") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
+    : "«تحليل الدرجات» مجاني بالكامل: اضغط «بيانات تجريبية» أو اكتب درجاتك، ثم احفظ التقرير PDF أو Word بدون علامة مائية وبدون تسجيل.";
+  return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN ? '""' : "WM_LIGHT") + ",LNK=" + JSON.stringify(f === DEMO_OPEN ? "اشترك لبقية النماذج" : "اشترك للنسخة الكاملة") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
 }
 
 
