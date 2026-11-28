@@ -457,8 +457,8 @@
         var HB = { top: NB, left: NB, right: NB, bottom: { style: D.BorderStyle.SINGLE, size: 24, color: CL } };
         var tc = hexOf(tx ? cs(tx).color : "") || CL;
         add(table([new D.TableRow({ children: [
-          cell([para([runs(dept.trim(), { bold: true, color: tc, size: 24 })], { alignment: CEN, spacing: { after: 20 } }),
-                para([runs(school)], { alignment: CEN, spacing: { after: 0 } })], 3500, { borders: HB, verticalAlign: D.VerticalAlign.BOTTOM }),
+          cell([para([runs(dept.trim(), { bold: true, color: tc, size: 24 })], { alignment: CEN, spacing: { before: 120, after: 20 } }),
+                para([runs(school)], { alignment: CEN, spacing: { after: 0 } })], 3500, { borders: HB }),
           cell([empty()], W - 6706, { borders: HB }),
           cell([new D.Paragraph({ alignment: D.AlignmentType.LEFT, spacing: { after: 0 }, children: lg ? [lg] : [] })], 3206, { borders: HB })
         ] })], [3500, W - 6706, 3206]), 100);
@@ -560,7 +560,7 @@
       } catch (e) { decoBody = null; }
     }
     var sect = { properties: { page: { size: LAND ? { width: 11906, height: 16838, orientation: D.PageOrientation.LANDSCAPE } : { width: 11906, height: 16838 }, margin: { top: 850, bottom: 900, left: DECO && decoBody ? Math.round((11906 - W - 2 * SIDE) / 2) : 850, right: DECO && decoBody ? Math.round((11906 - W - 2 * SIDE) / 2) : 850, footer: 360 } } }, children: decoBody || ch };
-    var DEMO = location.pathname.indexOf("/demo") === 0;
+    var DEMO = location.pathname.indexOf("/demo") === 0 && !/^\/demo\/analysis\/?$/.test(location.pathname);
     var demoP = function () { return new D.Paragraph({ alignment: CEN, bidirectional: true, spacing: { before: 40, after: 40 }, children: runs("نسخة تجريبية — مُيَسِّر التقارير المدرسية — اشترك للحصول على النسخة الكاملة", { bold: true, color: "B42318", size: 26 }) }); };
     if (footer) sect.footers = { default: footer };
     if (DEMO) sect.headers = { default: new D.Header({ children: [demoP()].concat(hdrArr.length ? hdrArr.concat([gap(60)]) : []) }) };
