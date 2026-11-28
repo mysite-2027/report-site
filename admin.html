@@ -159,12 +159,21 @@ function loadUse(){call("/api/admin/usage").then(function(x){if(!x.ok)return;var
  var FN={};(j.fun||[]).forEach(function(r){FN[r.kind]=r.c});
  $("fun").innerHTML='<b>مسار الاشتراك خلال 30 يومًا:</b> زوار الصفحة الأولى <b>'+vt+'</b> ← تجارب مجانية <b>'+(FN.trial_start||0)+'</b> ← طلبات اشتراك وتجديد <b>'+(FN.signup_request||0)+'</b> ← اشتراكات مقبولة <b>'+(FN.signup_approved||0)+'</b>'+(vt?' <small class="meta">(نسبة التجربة إلى الزوار '+Math.round((FN.trial_start||0)/vt*100)+'%)</small>':'');
  var DT={};(j.dlt||[]).forEach(function(r){DT[r.kind]=r});
- var dlh='<b>تحميلات المعاينة المجانية (30 يومًا):</b> PDF: <b>'+((DT.pdf||{}).u||0)+'</b> زائر ('+((DT.pdf||{}).n||0)+' مرة) — Word: <b>'+((DT.word||{}).u||0)+'</b> زائر ('+((DT.word||{}).n||0)+' مرة) — اليوم: <b>'+(j.dl1||0)+'</b>';
+ var TH='style="text-align:center;padding:6px 10px;color:#666;font-weight:600"',TD='style="text-align:center;padding:6px 10px;border-top:1px solid #e3e8ec"',TL='style="text-align:right;padding:6px 10px;border-top:1px solid #e3e8ec"';
+ var gv=function(o,k){return (o&&o[k])||0};
+ var dlh='<b>تحميلات المعاينة المجانية (آخر 30 يومًا)</b>'+
+ '<table style="width:100%;max-width:520px;border-collapse:collapse;font-size:14px;margin-top:6px"><tr><th style="text-align:right;padding:6px 10px;color:#666;font-weight:600">النوع</th><th '+TH+'>عدد الزوار</th><th '+TH+'>مرات الحفظ</th></tr>'+
+ '<tr><td '+TL+'><b>PDF</b></td><td '+TD+'>'+gv(DT.pdf,'u')+'</td><td '+TD+'>'+gv(DT.pdf,'n')+'</td></tr>'+
+ '<tr><td '+TL+'><b>Word</b></td><td '+TD+'>'+gv(DT.word,'u')+'</td><td '+TD+'>'+gv(DT.word,'n')+'</td></tr></table>'+
+ '<div style="margin-top:6px">زوار حفظوا اليوم: <b>'+(j.dl1||0)+'</b></div>';
  var DF={};(j.dl||[]).forEach(function(r){(DF[r.form]||(DF[r.form]={}))[r.kind]=r});
- var dfk=Object.keys(DF).sort(function(a,b){return ((DF[b].pdf||{}).u||0)+((DF[b].word||{}).u||0)-((DF[a].pdf||{}).u||0)-((DF[a].word||{}).u||0)});
- if(dfk.length)dlh+='<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr style="text-align:right;color:#666"><th>النموذج</th><th>PDF</th><th>Word</th></tr>'+dfk.map(function(f){return '<tr style="border-top:1px solid #e3e8ec"><td>'+esc((j.names||{})[f]||f)+'</td><td>'+((DF[f].pdf||{}).u||0)+'</td><td>'+((DF[f].word||{}).u||0)+'</td></tr>'}).join("")+'</table>';
+ var dfk=Object.keys(DF).sort(function(a,b){return gv(DF[b].pdf,'n')+gv(DF[b].word,'n')-gv(DF[a].pdf,'n')-gv(DF[a].word,'n')});
+ if(dfk.length)dlh+='<div style="margin-top:10px"><b>حسب النموذج</b></div><table style="width:100%;max-width:640px;border-collapse:collapse;font-size:14px;margin-top:4px"><tr><th style="text-align:right;padding:6px 10px;color:#666;font-weight:600">النموذج</th><th '+TH+'>PDF (زوار)</th><th '+TH+'>PDF (مرات)</th><th '+TH+'>Word (زوار)</th><th '+TH+'>Word (مرات)</th></tr>'+dfk.map(function(f){return '<tr><td '+TL+'>'+esc((j.names||{})[f]||f)+'</td><td '+TD+'>'+gv(DF[f].pdf,'u')+'</td><td '+TD+'>'+gv(DF[f].pdf,'n')+'</td><td '+TD+'>'+gv(DF[f].word,'u')+'</td><td '+TD+'>'+gv(DF[f].word,'n')+'</td></tr>'}).join("")+'</table>';
  else dlh+=' <small class="meta">(لا توجد تحميلات مسجّلة بعد)</small>';
- dlh+='<div class="meta" style="margin-top:4px">يُحسب الزائر مرة واحدة في اليوم لكل نموذج ونوع ملف، ولا تُحتسب الروبوتات.</div>';
+ dlh+='<div class="meta" style="margin-top:6px">«عدد الزوار»: الزائر يُحسب مرة واحدة في اليوم لكل نموذج ونوع ملف. «مرات الحفظ»: كل حفظ ناجح. لا تُحتسب الروبوتات.</div>';
+ var VC=j.vc||[];
+ if(VC.length){var CNn=function(c){try{return c?new Intl.DisplayNames(["ar"],{type:"region"}).of(c):""}catch(e){return c||""}};
+ dlh+='<div style="margin-top:10px"><b>مدن الزوار (آخر 30 يومًا)</b></div><table style="width:100%;max-width:560px;border-collapse:collapse;font-size:14px;margin-top:4px"><tr><th style="text-align:right;padding:6px 10px;color:#666;font-weight:600">المدينة</th><th '+TH+'>زوار المعاينة</th><th '+TH+'>زوار الموقع كله</th></tr>'+VC.map(function(c){return '<tr><td '+TL+'>'+esc((c.city||"غير معروفة")+(c.country?" — "+CNn(c.country):""))+'</td><td '+TD+'>'+c.demo+'</td><td '+TD+'>'+c.allv+'</td></tr>'}).join("")+'</table><div class="meta" style="margin-top:4px">المدينة تقريبية من شبكة الزائر، وتُحفظ بلا عنوان IP وبلا أي هوية، وتبدأ من تاريخ الرفع.</div>'}
  if(j.load&&j.tr){var ld=j.load,pc=Math.min(100,Math.round(ld.est/j.tr.dailyWrites*100)),cl=ld.est>=j.tr.critWrites?"#b3261e":(ld.est>=j.tr.warnWrites?"#c77700":"#0a7f3f");
  dlh+='<div style="margin-top:8px"><b>حمل الموقع اليوم (تقديري):</b> '+ld.est+' من '+j.tr.dailyWrites+' ('+pc+'٪) <span style="display:inline-block;vertical-align:middle;width:140px;height:8px;background:#e3e8ec;border-radius:4px;overflow:hidden"><span style="display:block;height:8px;width:'+pc+'%;background:'+cl+'"></span></span><div class="meta">زوار المعاينة اليوم '+ld.demoU+' · حفظ من المعاينة '+ld.saves+' — يصلك تنبيه بالإيميل عند ارتفاع الضغط، والأرقام تقديرية والمرجع لوحة Cloudflare.</div></div>'}
  $("dlx").innerHTML=dlh;
