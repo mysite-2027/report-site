@@ -17,11 +17,47 @@ const USE_KINDS = ["pdf", "word", "print"];
 const PUB_PAGES = { "/login": "login", "/subscribe": "subscribe", "/faq": "faq", "/terms": "terms", "/demo": "demo" };
 const PUB_NAMES = { login: "صفحة الدخول (الصفحة الأولى)", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية" };
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|monitor|curl|wget|python|axios|go-http/i;
+/* ---------- حد الحفظ في النموذج المجاني ---------- */
+const DEMO_FREE_LIMIT = 3;
+async function demoVisitor(req) {
+  const ua = req.headers.get("user-agent") || "", ip = req.headers.get("cf-connecting-ip") || "", day = riyadhDay();
+  return { ua, day, bot: !ua || BOT.test(ua), vh: (await sha(ip + "|" + ua + "|" + day + "|v1")).slice(0, 16) };
+}
+async function demoLeft(env, vh, day) {
+  const r = await env.DB.prepare("SELECT COALESCE(SUM(n),0) c FROM demo_dl WHERE day=? AND form=? AND vh=?").bind(day, DEMO_OPEN, vh).first();
+  return Math.max(0, DEMO_FREE_LIMIT - ((r && r.c) || 0));
+}
+/* ---------- مراقبة الضغط على الخدمة المجانية ---------- */
+const TRAFFIC = { demoVisitors: 300, demoSaves: 600, warnWrites: 40000, critWrites: 70000, dailyWrites: 100000 };
+async function trafficStats(env) {
+  const day = riyadhDay(), start = Date.parse(day + "T00:00:00+03:00");
+  const one = async (sql, ...a) => ((await env.DB.prepare(sql).bind(...a).first()) || {}).c || 0;
+  const demoU = await one("SELECT COUNT(*) c FROM visits WHERE day=? AND page='demo'", day);
+  const hits = await one("SELECT COALESCE(SUM(n),0) c FROM visits WHERE day=?", day);
+  const saves = await one("SELECT COALESCE(SUM(n),0) c FROM demo_dl WHERE day=?", day);
+  const used = await one("SELECT COALESCE(SUM(n),0) c FROM usage WHERE day=?", day);
+  const evs = await one("SELECT COUNT(*) c FROM events WHERE ts>=?", start);
+  return { day, demoU, saves, hits, est: hits + saves + used + evs, start };
+}
+async function trafficCheck(env) {
+  const st = await trafficStats(env), T = TRAFFIC, pct = Math.round(st.est / T.dailyWrites * 100);
+  const lv = [];
+  if (st.est >= T.critWrites) lv.push(["3", "⛔ الضغط قريب من حد Cloudflare المجاني", "الاستخدام التقديري اليوم نحو " + st.est + " من " + T.dailyWrites + " عملية كتابة (" + pct + "٪). عند تجاوز الحد قد تتوقف قاعدة البيانات عن العمل حتى منتصف الليل بتوقيت UTC. فكّر في تقليل الحد اليومي للنموذج المجاني أو ترقية الخطة."]);
+  else if (st.est >= T.warnWrites) lv.push(["2", "⚠️ ارتفاع الاستخدام اليوم", "الاستخدام التقديري اليوم نحو " + st.est + " من " + T.dailyWrites + " عملية كتابة (" + pct + "٪). راقب لوحة Cloudflare."]);
+  if (st.demoU >= T.demoVisitors || st.saves >= T.demoSaves) lv.push(["1", "ارتفاع الزيارات على الصفحة المجانية", "زوار المعاينة المجانية اليوم: " + st.demoU + "، وعدد مرات الحفظ منها: " + st.saves + ". راجع الحد اليومي للنموذج المجاني إن أردت."]);
+  for (const [id, subject, text] of lv) {
+    const done = await env.DB.prepare("SELECT 1 x FROM events WHERE kind='traffic_alert' AND ts>=? AND detail LIKE ?").bind(st.start, id + "|%").first();
+    if (done) continue;
+    await ev(env, null, "traffic_alert", id + "|" + text);
+    await alertOwner(env, subject, [text, "الأرقام تقديرية من عدادات الموقع، والمرجع الدقيق لوحة Cloudflare."]);
+  }
+}
 async function trackVisit(req, env, page) {
   const ua = req.headers.get("user-agent") || "";
   if (!ua || BOT.test(ua)) return;
   const day = riyadhDay(), vh = (await sha((req.headers.get("cf-connecting-ip") || "") + "|" + ua + "|" + day + "|v1")).slice(0, 16);
   await env.DB.prepare("INSERT INTO visits(day,page,vh,n) VALUES(?,?,?,1) ON CONFLICT(day,page,vh) DO UPDATE SET n=n+1").bind(day, page, vh).run();
+  if (Math.random() < 0.03) { try { await trafficCheck(env); } catch (e) { } }
 }
 const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600 * 1000).toISOString().slice(0, 10);
 const TRACK_JS = `(function(){var F=location.pathname.replace(/^\\/+|\\.html$/g,""),last="";
@@ -236,7 +272,14 @@ async function api(req, env, ctx, url, p) {
     return json({ ok: true });
   }
 
+  if (p === "/api/demo-left" && m === "GET") {
+    try {
+      const v = await demoVisitor(req);
+      return json({ left: v.bot ? DEMO_FREE_LIMIT : await demoLeft(env, v.vh, v.day), limit: DEMO_FREE_LIMIT });
+    } catch (e) { return json({ left: DEMO_FREE_LIMIT, limit: DEMO_FREE_LIMIT }); }
+  }
   if (p === "/api/demo-track" && m === "POST") {
+    let left = null;
     try {
       const ua = req.headers.get("user-agent") || "", ip = req.headers.get("cf-connecting-ip") || "";
       if (!ua || BOT.test(ua)) return json({ ok: true });
@@ -244,9 +287,11 @@ async function api(req, env, ctx, url, p) {
       if (DEMO_FORMS_ALL.includes(f) && (k === "pdf" || k === "word")) {
         const day = riyadhDay(), vh = (await sha(ip + "|" + ua + "|" + day + "|v1")).slice(0, 16);
         await env.DB.prepare("INSERT INTO demo_dl(day,form,kind,vh,n) VALUES(?,?,?,?,1) ON CONFLICT(day,form,kind,vh) DO UPDATE SET n=n+1").bind(day, f, k, vh).run();
+        if (f === DEMO_OPEN) left = await demoLeft(env, vh, day);
+        if (Math.random() < 0.1) await trafficCheck(env);
       }
     } catch (e) { }
-    return json({ ok: true });
+    return json({ ok: true, left });
   }
 
   if (p === "/api/trial" && m === "POST") {
@@ -553,8 +598,9 @@ async function api(req, env, ctx, url, p) {
       const fun = await q("SELECT kind,COUNT(*) c FROM events WHERE ts>? AND kind IN('trial_start','signup_request','signup_approved') GROUP BY kind", since);
       const dl = await q("SELECT form,kind,COUNT(*) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY form,kind", d30);
       const dlt = await q("SELECT kind,COUNT(*) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY kind", d30);
+      const load = await trafficStats(env);
       const dl1 = await q("SELECT COUNT(*) u FROM demo_dl WHERE day=?", today);
-      return json({ forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
+      return json({ forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
     }
     if (p === "/api/admin/events" && m === "GET") {
       const lim = Math.min(1000, Math.max(50, +new URL(req.url).searchParams.get("limit") || 150));
@@ -659,16 +705,19 @@ n.innerHTML=MSG+' <a href="/subscribe">'+LNK+'</a>';
 document.body.insertBefore(n,document.body.firstChild);
 `;
 const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var live=/\\/demo\\/analysis$/.test(cs[g].getAttribute("href"));var bd=document.createElement("span");bd.textContent=live?"مجاني":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
-const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z]+)/)||[])[1];if(!F)return;var last="";
-function send(k){try{fetch("/api/demo-track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({form:F,kind:k}),keepalive:true})}catch(e){}}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#pdf,#word");if(b)last=b.id},true);
+const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z]+)/)||[])[1];if(!F)return;var last="",left=null;
+function upd(r){if(r&&typeof r.left==="number")left=r.left}
+function send(k){try{fetch("/api/demo-track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({form:F,kind:k}),keepalive:true}).then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
+if(F==="analysis"){try{fetch("/api/demo-left").then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
+function block(){if(document.getElementById("demoLimit"))return;var o=document.createElement("div");o.id="demoLimit";o.setAttribute("data-html2canvas-ignore","true");o.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,Tahoma,Arial,sans-serif";o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:420px;padding:22px;text-align:center;line-height:1.9;color:#16242f"><b style="font-size:18px">انتهت محاولاتك المجانية اليوم</b><p style="margin:8px 0 14px">يمكنك حفظ حتى 3 مرات يوميًا من هذا النموذج. عُد غدًا لتجرّب مرة أخرى، أو اشترك للاستخدام بلا حدود وبقية النماذج.</p><a href="/subscribe" style="display:inline-block;background:#17445a;color:#fff;border-radius:8px;padding:8px 20px;font-weight:700;text-decoration:none;margin-left:8px">اشترك الآن</a><button type="button" id="demoLimitOk" style="border:1px solid #ccd5db;background:#fff;border-radius:8px;padding:8px 20px;font:inherit;cursor:pointer">حسنًا</button></div>';document.body.appendChild(o);document.getElementById("demoLimitOk").onclick=function(){o.remove()}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#pdf,#word");if(!b)return;if(F==="analysis"&&left!==null&&left<=0){e.preventDefault();e.stopPropagation();block();return}last=b.id},true);
 var pm=document.getElementById("pm")||document.getElementById("msg");
 if(pm)new MutationObserver(function(){var t=pm.textContent||"";if(/^تم تجهيز/.test(t)&&(last==="pdf"||last==="word")){send(last);last=""}}).observe(pm,{childList:true,characterData:true,subtree:true})})();`;
 function demoJs(f) {
   const preview = !!PREVIEW_DATA[f], gallery = !f;
   const msg = gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مجانًا وبدون علامة مائية وبدون تسجيل."
     : preview ? "معاينة جاهزة ببيانات تجريبية، ويمكن بعد الاشتراك تغيير الصيغة بين مؤنث ومذكر. جرّب «تحليل الدرجات» مباشرة مجانًا."
-    : "«تحليل الدرجات» مجاني بالكامل: اضغط «بيانات تجريبية» أو اكتب درجاتك، ثم احفظ التقرير PDF أو Word بدون علامة مائية وبدون تسجيل.";
+    : "«تحليل الدرجات» مجاني بدون علامة مائية وبدون تسجيل، بحد 3 حفظات يوميًا. اضغط «بيانات تجريبية» أو اكتب درجاتك ثم احفظ PDF أو Word.";
   return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN ? '""' : "WM_LIGHT") + ",LNK=" + JSON.stringify(f === DEMO_OPEN ? "اشترك لبقية النماذج" : "اشترك للنسخة الكاملة") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
 }
 
