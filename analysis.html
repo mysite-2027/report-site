@@ -39,7 +39,7 @@ button.del{width:100%;border-color:var(--border);color:var(--muted);margin-top:6
 .sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;padding-bottom:12px}
 .sh-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--b),var(--gr))}
 .sh-head img{max-height:70px;max-width:190px;object-fit:contain;display:block}
-.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5}
+.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5;position:relative;top:8px}
 .sh-head .tx span{display:block;font-weight:500;color:var(--t)}
 .bar{background:var(--bp,var(--p));color:var(--bt,#fff);text-align:center;font-weight:700;font-size:1.25em;padding:9px 12px;border-radius:10px}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -241,7 +241,7 @@ finally{b.disabled=false;b.textContent=old}
 drawGrid();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=1");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=2");
 var nm=("تحليل درجات "+($("subj").value.trim()||"مادة")).replace(/[\\\/:*?"<>|]/g,"-");
 var blob=await window.muyassirWord($("sheet"),{title:nm});
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
