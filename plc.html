@@ -167,9 +167,11 @@ $("cnt").textContent=n?"عدد "+(f?"الحاضرات":"الحاضرين")+": "+
 var cell=function(l,w){return '<div class="w"><b>'+l+":</b>"+esc(v(w)||"—")+"</div>"};
 var info=function(l,w,full){return '<div'+(full?' class="w"':"")+"><b>"+l+":</b>"+esc(v(w)||"—")+"</div>"};
 var sec=function(h,id){return v(id)?'<div class="sec"><h3>'+h+"</h3>"+numl($(id).value)+"</div>":""};
-var k=Math.max(4,Math.ceil(n/2)),tr="",i;
-for(i=0;i<k;i++){var r=function(j){return j<n?"<td>"+(j+1)+'</td><td class="nm">'+esc(nm[j])+"</td><td></td>":"<td>"+(j<k*2&&false?"":"")+"</td><td></td><td></td>"};tr+="<tr>"+r(i)+'<td class="sp"></td>'+r(i+k)+"</tr>"}
-var at='<div class="sec"><h3>أسماء وتواقيع '+(f?"الحاضرات":"الحاضرين")+'</h3><table class="t at"><tr><th style="width:5%">م</th><th style="width:25%">الاسم</th><th style="width:19%">التوقيع</th><th class="sp"></th><th style="width:5%">م</th><th style="width:25%">الاسم</th><th style="width:19%">التوقيع</th></tr>'+tr+"</table></div>";
+var k=Math.max(4,Math.ceil(n/2)),tr="",i,at;
+if(n<=4){for(i=0;i<4;i++){tr+=i<n?"<tr><td>"+(i+1)+'</td><td class="nm">'+esc(nm[i])+"</td><td></td></tr>":"<tr><td></td><td></td><td></td></tr>"}
+at='<div class="sec"><h3>أسماء وتواقيع '+(f?"الحاضرات":"الحاضرين")+'</h3><table class="t at" data-w="62" style="width:62%;margin:0 auto"><tr><th style="width:9%">م</th><th style="width:50%">الاسم</th><th style="width:41%">التوقيع</th></tr>'+tr+"</table></div>"}
+else{for(i=0;i<k;i++){var r=function(j){return j<n?"<td>"+(j+1)+'</td><td class="nm">'+esc(nm[j])+"</td><td></td>":"<td></td><td></td><td></td>"};tr+="<tr>"+r(i)+'<td class="sp"></td>'+r(i+k)+"</tr>"}
+at='<div class="sec"><h3>أسماء وتواقيع '+(f?"الحاضرات":"الحاضرين")+'</h3><table class="t at"><tr><th style="width:5%">م</th><th style="width:25%">الاسم</th><th style="width:19%">التوقيع</th><th class="sp"></th><th style="width:5%">م</th><th style="width:25%">الاسم</th><th style="width:19%">التوقيع</th></tr>'+tr+"</table></div>"}
 var evs=imgs.filter(Boolean).map(function(d){return '<div><img alt="" src="'+d+'"></div>'}).join("");
 var L=logo,term=v("term"),yr=v("year");
 var gl=sec("أهداف الجلسة","goals"),rs=sec("نتائج الجلسة","res"),rc=sec("التوصيات","recs");
@@ -234,7 +236,7 @@ if(window.MuyassirDeco)MuyassirDeco.attach({ev:true});
 render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=15");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=16");
 var nm=("تقرير جلسة مجتمع التعلم المهني "+($("num").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
 var blob;try{blob=await window.muyassirWord($("sheet"),(window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm}))}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
