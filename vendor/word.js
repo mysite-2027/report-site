@@ -142,6 +142,8 @@
 
     /* جدول من table داخل الورقة (الأعمدة بحسب عرضها الفعلي) */
     var tableFrom = function (t, total) {
+      var pw = parseInt(t.getAttribute && t.getAttribute("data-w"), 10), narrow = pw > 0 && pw < 100;
+      if (narrow) total = Math.floor(total * pw / 100);
       var rowsEl = Array.prototype.slice.call(t.rows);
       if (!rowsEl.length) return null;
       var spanned = rowsEl.some(function (r) { return Array.prototype.some.call(r.cells, function (c) { return c.colSpan > 1 || c.rowSpan > 1; }); });
@@ -199,7 +201,7 @@
           height: { value: (r.classList && r.classList.contains("hr")) ? Math.max(240, Math.round(r.getBoundingClientRect().height * 15)) : (hasTh ? 360 : 400), rule: D.HeightRule.ATLEAST }, children: cells
         });
       });
-      return table(rows, cols);
+      return table(rows, cols, narrow ? { alignment: D.AlignmentType.CENTER } : null);
     };
 
     var icoMap = (typeof Map === "function") ? new Map() : null;
