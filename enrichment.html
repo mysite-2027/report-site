@@ -157,7 +157,7 @@ function render(){
 var _s=$("sheet");_s.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];_s.style.setProperty("--g1",_g?_g[0]:"");_s.style.setProperty("--g2",_g?_g[1]:"");_s.style.setProperty("--tl",_g?_g[1]:"");(function(){var e=$("sheet"),k=$("clr").value,l=CLL[k]||[CLR[k]||"",CLR[k]||""];e.style.setProperty("--bt",CLB[k]||"");e.style.setProperty("--bp",CLBG[k]||"");e.style.setProperty("--b",l[0]);e.style.setProperty("--gr",l[1])})();_s.classList.toggle("al-r",$("alx").value==="r");_s.classList.toggle("sq",$("frm").value==="s");_s.classList.toggle("al-c",$("alx").value==="c");
 var f=$("gender").value==="f",S=f?"الطالبات":"الطلاب",one=f?"الطالبة":"الطالب",v=function(i){return $(i).value.trim()};
 var filled=rows.filter(function(r){return r.n||r.s||r.a||r.d||r.r}),cnt=rows.filter(function(r){return r.n.trim()}).length,show=filled.slice();
-while(show.length<5)show.push({n:"",s:"",a:"",d:"",r:""});
+while(show.length<3&&!filled.length)show.push({n:"",s:"",a:"",d:"",r:""});
 var tb=show.map(function(r,i){return "<tr><td>"+(i+1)+'</td><td class="n">'+esc(r.n)+"</td>"+"</tr>"}).join("");
 var ch=CAUSE.map(function(m,i){return "<div><i class=\"bx"+(causes.indexOf(i)>-1?" on":"")+"\"></i>"+m+"</div>"}).join(""),co=v("cauOther"),ca='<div class="sec"><h3>مظاهر التميز</h3><div class="meth">'+ch+"</div>"+(co?"<p><b>أخرى:</b> "+esc(co)+"</p>":"")+"</div>";
 var mh=METH.map(function(m,i){return "<div><i class=\"bx"+(meths.indexOf(i)>-1?" on":"")+"\"></i>"+m+"</div>"}).join("");
