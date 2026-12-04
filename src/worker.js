@@ -12,7 +12,7 @@ const okEmail = e => e.length <= 120 && /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
 const DV = n => n === 1 ? "جهاز واحد" : n === 2 ? "جهازين" : n + " أجهزة";
 const SESSION_DAYS = 30, DEVICE_WINDOW = 30 * DAY;
 const enc = new TextEncoder();
-const FORM_NAMES = { report: "تقرير تنفيذ برنامج", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", portfolio: "ملف الإنجاز" };
+const FORM_NAMES = { report: "تقرير تنفيذ برنامج", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", parent: "التواصل مع ولي الأمر", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", portfolio: "ملف الإنجاز" };
 const USE_KINDS = ["pdf", "word", "print"];
 const PUB_PAGES = { "/login": "login", "/subscribe": "subscribe", "/faq": "faq", "/terms": "terms", "/demo": "demo" };
 const PUB_NAMES = { login: "صفحة الدخول (الصفحة الأولى)", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية" };
@@ -726,7 +726,7 @@ function demoJs(f) {
 
 
 const DEMO_OPEN = "analysis";
-const DEMO_FORMS_ALL = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
+const DEMO_FORMS_ALL = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
 const COMMON_P = { dept: "إدارة تعليم الأحساء", school: "مدرسة الأمل المتوسطة", principal: "نور فهد" };
 const PREVIEW_DATA = {
   report: { pname: "أدوات الذكاء الاصطناعي", executor: "نورة خالد", place: "المختبر الرقمي", target: "طالبات الصف الثاني المتوسط", count: "28", pdate: "الأحد 17-3-1448 هـ", goal: "تعريف الطالبات بأدوات الذكاء الاصطناعي وكيفية توظيفها في التعلم بصورة آمنة ومسؤولة", goals: "التعريف بأبرز أدوات الذكاء الاصطناعي التعليمية\nالتدريب على صياغة الأوامر والاستفادة من نتائجها\nتعزيز الاستخدام المسؤول والآمن للأدوات", teacher: "نورة خالد", principal: "نور فهد" },
@@ -735,6 +735,7 @@ const PREVIEW_DATA = {
   certificate: { teacher: "نورة خالد", names: "لجين العمري", rreason: "التفوق الدراسي والمشاركة الفاعلة", rdate: "1448/02/10 هـ" },
   visit: { _rows: [{ r: "0" }, { r: "0" }, { r: "1" }, { r: "1", n: "تنوّع في الأسئلة وإشراك معظم الطالبات" }, { r: "0" }, { r: "2" }, { r: "1" }, { r: "0" }, { r: "1" }], dept: "إدارة تعليم جدة", school: "مدرسة الشروق الثانوية", visitor: "منى الزهراني", visited: "نورة خالد", subj: "الرياضيات", cls: "ثاني ثانوي", vdate: "1448/3/20 هـ", lesson: "المعادلات التربيعية", pos: "تنوّع في استراتيجيات التدريس وضبط جيد للصف", rec: "تفعيل التعلم التعاوني بصورة أكبر" },
   plc: { dept: "إدارة تعليم حائل", year: "1448 هـ", term: "الأول", num: "الجلسة الأولى", vdate: "الأحد 1448/3/27", topic: "استراتيجيات تدريس الرياضيات", tool: "عصف ذهني", place: "غرفة المعلمات", nextd: "الأحد 1448/4/4", target: "معلمات بتخصصات مختلفة", goals: "تبادل الخبرات في تدريس الرياضيات\nاقتراح أنشطة صفية مبتكرة", res: "عرض تجربتين ناجحتين في تدريس الكسور\nمناقشة التحديات وطرق معالجتها", recs: "تعميم التجربتين على بقية المعلمات\nعقد ورشة تطبيقية الأسبوع القادم", names: "نورة خالد\nهند الشمري\nسارة الدوسري\nأمل الغامدي", coord: "منى الزهراني" },
+  parent: { dept: "إدارة تعليم حائل", sname: "سارة أحمد", sgrade: "أول متوسط", ssect: "أ", pname: "أحمد محمد", prel: "الأب", vdate: "الأحد 1448/3/27", way: "اتصال هاتفي", goals: "إطلاع ولي الأمر على المستوى الدراسي والسلوكي وسبل دعمه", sum: "تمت مناقشة مستوى الطالبة في الرياضيات وتأخرها في تسليم الواجبات.", agree: "متابعة الواجبات يوميًا\nمراجعة الدروس في المنزل", resp: "متجاوب ومتعاون", coord: "منى الزهراني" },
   waiting: { _checks: [1, 2, 4, 5], tname: "نورة خالد", vdate: "الأحد 1448/3/27", period: "الثالثة", cls: "ثاني متوسط / 2", cnt: "26", subj: "الرياضيات", topic: "مراجعة وحدة الكسور", goals: "تثبيت مفاهيم الوحدة\nتنمية مهارات الحوار", notes: "تفاعل الطالبات إيجابي وانضباط جيد" },
   attendance: { dept: "إدارة تعليم الباحة", prog: "حصة إثرائية في الرياضيات", tname: "نورة خالد", vdate: "الأحد 1448/3/27", vtime: "الثالثة", place: "قاعة الاجتماعات", cls: "ثالث أول", names: "علياء محمد\nالجازي محمد\nأسماء فيصل\nرغداء نايف\nلمى سعد\nريماس خالد\nجوري عبدالله\nشهد ناصر\nملاك فهد\nلجين العمري\nهتون صالح\nغدير علي\nسلمى راشد\nدانة سلطان\nتالا ماجد", blank: "0" },
   learning: { cls: "ثاني متوسط", sect: "2/ب", pdate: "الأحد 1448/3/27", subj: "", teacher: "نورة خالد" },
@@ -842,7 +843,7 @@ export default {
         if (pk && !/\.[a-z0-9]+$/i.test(p.replace(/\.html$/, ""))) ctx.waitUntil(trackVisit(req, env, pk).catch(() => {}));
       }
       if (p === "/_demo.js") return new Response(demoJs(DEMO_FORMS_ALL.includes(url.searchParams.get("f") || "") ? url.searchParams.get("f") : ""), { headers: { "content-type": "application/javascript; charset=utf-8", ...NOSTORE } });
-      const DEMO_FORMS = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
+      const DEMO_FORMS = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
       const dm = p === "/demo" ? "index" : (/^\/demo\/[a-z]+$/.test(p) ? p.slice(6) : null);
       if (dm && (dm === "index" || DEMO_FORMS.includes(dm))) {
         const dr = await env.ASSETS.fetch(new Request(new URL("/" + dm + ".html", url), req));
