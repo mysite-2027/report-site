@@ -37,7 +37,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;padding-bottom:12px}
 .sh-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--b),var(--gr))}
 .sh-head img{max-height:70px;max-width:190px;object-fit:contain;display:block}
-.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5}
+.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5;position:relative;top:8px}
 .sh-head .tx span{display:block;font-weight:500;color:var(--t)}
 .bar{background:var(--bp,var(--p));color:var(--bt,#fff);text-align:center;font-weight:700;font-size:1.25em;padding:9px 12px;border-radius:10px}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -88,6 +88,7 @@ body{background:#fff}
 .sheet{box-shadow:none;margin:0;min-height:297mm}
 .sheet.land{min-height:210mm}
 }
+.nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 </style>
 <style id="pgst" media="print"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -129,7 +130,7 @@ body{background:#fff}
 <p class="hint" id="rcnt"></p></fieldset>
 <fieldset><legend>التوقيعات</legend>
 <label>اسم مديرة / مدير المدرسة</label><input id="principal">
-<label>صورة الختم (اختياري)</label><input type="file" id="stampIn" accept="image/*"><button type="button" class="del" id="stampDel" style="width:100%">إزالة الختم</button>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="stampOn" style="width:auto;margin:0"> إظهار خانة الختم في التقرير</label><label>صورة الختم (اختياري)</label><input type="file" id="stampIn" accept="image/*"><button type="button" class="del" id="stampDel" style="width:100%">إزالة الختم</button>
 <p class="hint">يُحفظ الختم والشعار في متصفحك ويظهران أيضًا في بقية النماذج.</p></fieldset>
 <button class="main" id="pdf" type="button">حفظ PDF</button>
 <button class="del" id="word" type="button" style="width:100%">حفظ Word (قابل للتعديل)</button>
@@ -144,7 +145,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){re
 function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var CLR={n:"#15445a",g:"#07a869",t:"#0da9a6",b:"#3d7eb9",d:"#c1b489",k:"#c2c1c1",v:"#351375",m:"#7258a4",s:"#218caa"};var CLG={g:["#067a4d","#067a4d"],t:["#0a7f7d","#0a7f7d"],b:["#2a5f93","#2a5f93"],d:["#7a6a3a","#7a6a3a"],k:["#5f5f5f","#5f5f5f"],v:["#351375","#351375"],m:["#5a428a","#5a428a"],s:["#176f89","#176f89"]};var CLL={n:["#3d7eb9","#07a869"],v:["#351375","#7258a4"],m:["#7258a4","#3d7eb9"],s:["#218caa","#69cee3"]};var CLB={d:"#15445a",k:"#15445a"};var CLBG={d:"#a8975c"};
 var SET={};try{SET=JSON.parse(sto("rpt_settings")||"{}")}catch(e){}
-var logo=sto("rpt_logo")||null,stamp=sto("rpt_stamp")||null,SAVED=["clr","alx","dept","school","gender","teacher","principal"];
+var logo=sto("rpt_logo")||null,stamp=sto("rpt_stamp")||null,stampOn=sto("rpt_stampon")!=="0",SAVED=["clr","alx","dept","school","gender","teacher","principal"];
 var CDEF=[];["الفترة الأولى","الفترة الثانية"].forEach(function(g){CDEF.push({n:"المهام الأدائية والمشاركة والتفاعل",m:"40",k:"b",g:g},{n:"تقويمات تحريرية وتطبيقات عملية",m:"60",k:"p",g:g},{n:"المجموع",m:"100",k:"d",g:g})});
 var C=CDEF.map(function(c){return{n:c.n,m:c.m,k:c.k||"",g:c.g||""}});
 var TV=["ttl","cls","sect","sem","year","subj","rows","rh","ori","names"];
@@ -188,7 +189,7 @@ $("sheet").innerHTML=
 '<div class="bar rep">'+esc(TT)+(v("subj")?" لمادة "+esc(v("subj")):"")+"</div>"+
 '<div class="info row1 rep"><div><b>العام الدراسي:</b>'+esc(dv("year"))+"</div><div><b>الفصل الدراسي:</b>"+esc($("sem").value)+"</div><div><b>الصف:</b>"+esc(dv("cls"))+"</div><div><b>الفصل/الشعبة:</b>"+esc(dv("sect"))+"</div></div>"+
 '<table class="t trk'+(dn?' dense':'')+'">'+th+tb+"</table>"+
-'<div class="sig"><div><b>'+(f?"المعلمة":"المعلم")+"</b>"+esc(v("teacher")||"..................")+'</div><div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div><div><b>"+(f?"مديرة المدرسة":"مدير المدرسة")+"</b>"+esc(v("principal")||"..................")+"</div></div>"+
+'<div class="sig'+(stampOn?"":" nost")+'"><div><b>'+(f?"المعلمة":"المعلم")+"</b>"+esc(v("teacher")||"..................")+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+(f?"مديرة المدرسة":"مدير المدرسة")+"</b>"+esc(v("principal")||"..................")+"</div></div>"+
 '<div class="band"></div>'
 }
 ["clr","alx","dept","school","teacher","principal","gender"].concat(TV).forEach(function(i){var fn=function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}if(TV.indexOf(i)>-1)saveT();render()};$(i).addEventListener("input",fn);$(i).addEventListener("change",fn)});
@@ -202,7 +203,7 @@ $("reset").onclick=function(){["cls","sect","year","subj","names"].forEach(funct
 $("logoIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
 $("logoDel").onclick=function(){logo=null;$("logoIn").value="";$("moeMsg").textContent="";try{localStorage.removeItem("rpt_logo")}catch(e){}render()};
 $("stampIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,500,"image/png",function(d){stamp=d;sto("rpt_stamp",d);render()})};
-$("stampDel").onclick=function(){stamp=null;$("stampIn").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
+$("stampOn").checked=stampOn;$("stampOn").onchange=function(){stampOn=this.checked;sto("rpt_stampon",stampOn?"1":"0");render()};$("stampDel").onclick=function(){stamp=null;$("stampIn").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
 document.addEventListener("paste",function(e){var cd=e.clipboardData;if(!cd)return;if(e.defaultPrevented)return;var ae=e.target&&e.target.tagName?e.target:document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=="file")return;var m=$("moeMsg"),
 done=function(f){e.preventDefault();shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render();m.textContent="تمت إضافة الشعار من الحافظة."})},fs=cd.files||[],i,mm;
 for(i=0;i<fs.length;i++){if(/^image\//.test(fs[i].type)){done(fs[i]);return}}

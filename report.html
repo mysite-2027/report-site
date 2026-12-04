@@ -37,7 +37,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;padding-bottom:12px}
 .sh-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--b),var(--gr))}
 .sh-head img{max-height:70px;max-width:190px;object-fit:contain;display:block}
-.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5}
+.sh-head .tx{text-align:center;font-weight:700;color:var(--tl);line-height:1.5;position:relative;top:8px}
 .sh-head .tx span{display:block;font-weight:500;color:var(--t)}
 .bar{background:var(--bp,var(--p));color:var(--bt,#fff);text-align:center;font-weight:700;font-size:1.25em;padding:9px 12px;border-radius:10px}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -78,6 +78,7 @@ body{background:#fff}
 .stage{overflow:visible;padding:0}
 .sheet{box-shadow:none;margin:0;min-height:297mm}
 }
+.nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ body{background:#fff}
 <p class="hint">تبقى الصور في جهازك فقط ولا تُرفع إلى أي خادم.</p></fieldset>
 <fieldset><legend>التوقيعات</legend>
 <label>اسم المنفّذة/المنفّذ</label><input id="teacher"><label>اسم مديرة/مدير المدرسة</label><input id="principal">
-<label>صورة الختم (اختياري)</label><input type="file" id="stamp" accept="image/*"><button type="button" class="del" id="stampDel">إزالة الختم</button>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="stampOn" style="width:auto;margin:0"> إظهار خانة الختم في التقرير</label><label>صورة الختم (اختياري)</label><input type="file" id="stamp" accept="image/*"><button type="button" class="del" id="stampDel">إزالة الختم</button>
 <p class="hint">تُحفظ في متصفحك فتظهر في كل تقرير، وتبقى على جهازك فقط.</p></fieldset>
 <button class="main" id="pdf" type="button">حفظ PDF</button>
 <button class="del" id="word" type="button" style="width:100%">حفظ Word (قابل للتعديل)</button>
@@ -127,7 +128,7 @@ var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){re
 var KEEP=["dept","school","gender","teacher","principal","clr","aln"];
 var CLR={n:"#15445a",g:"#07a869",t:"#0da9a6",b:"#3d7eb9",d:"#c1b489",k:"#c2c1c1",v:"#351375",m:"#7258a4",s:"#218caa"};var CLG={g:["#067a4d","#067a4d"],t:["#0a7f7d","#0a7f7d"],b:["#2a5f93","#2a5f93"],d:["#7a6a3a","#7a6a3a"],k:["#5f5f5f","#5f5f5f"],v:["#351375","#351375"],m:["#5a428a","#5a428a"],s:["#176f89","#176f89"]};var CLL={n:["#3d7eb9","#07a869"],v:["#351375","#7258a4"],m:["#7258a4","#3d7eb9"],s:["#218caa","#69cee3"]};var CLBG={d:"#a8975c"};var CLB={d:"#15445a",k:"#15445a"};
 var FIELDS=KEEP.concat(["pname","executor","place","target","count","pdate","goal","goals"]);
-var rows=[{c:"",s:"تحقق",n:"",m:""}],imgs=[null,null,null,null],logo=null,stamp=null;
+var rows=[{c:"",s:"تحقق",n:"",m:""}],imgs=[null,null,null,null],logo=null,stamp=null,stampOn=sto("rpt_stampon")!=="0";
 function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function shrink(file,max,type,cb){if(type==="image/png")max*=2;var r=new FileReader(),sv=/svg/i.test(file.type)||/\.svg$/i.test(file.name);
 r.onload=function(){var src=r.result;
@@ -167,7 +168,7 @@ var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"ا�
 var info=[["البرنامج","pname"]];
 var goals=v("goals").split("\n").map(function(s){return s.trim()}).filter(Boolean);
 var tr=rows.filter(function(r){return r.c||r.n||r.m}).map(function(r){return "<tr><td>"+esc(r.c)+"</td><td>"+esc(r.s)+"</td><td>"+esc(r.n)+"</td><td>"+esc(r.m)+"</td></tr>"}).join("");
-var ev=imgs.map(function(d,i){return "<div>"+(d?'<img alt="" src="'+d+'">':"الشاهد "+(i+1))+"</div>"}).join("");
+var have=imgs.filter(Boolean),ev=(have.length?have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}):imgs.map(function(d,i){return "<div>الشاهد "+(i+1)+"</div>"})).join("");
 $("sheet").innerHTML=
 '<div class="sh-head"><div class="tx">'+esc(v("dept")||"الإدارة العامة للتعليم بمنطقة الرياض")+"<span>"+esc(v("school")||"اسم المدرسة")+'</span></div><div>'+(L?'<img alt="" src="'+L+'">':"")+"</div></div>"+
 '<div class="bar">'+esc(v("pname"))+"</div>"+
@@ -176,7 +177,7 @@ $("sheet").innerHTML=
 '<div class="sec"><h3>الأهداف التفصيلية</h3>'+(goals.length?goals.map(function(g,i){return '<div class="g"><b>'+(i+1)+'-</b><span>'+esc(g)+"</span></div>"}).join(""):"<p>—</p>")+"</div>"+
 (tr?'<div class="sec"><h3>أداة قياس أثر البرنامج:</h3><p style="margin-bottom:6px">تهدف هذه الأداة إلى قياس أثر برنامج من خلال المعايير المحددة للبرنامج.</p><table class="imp"><tr><th>المعيار</th><th>حالة التحقق</th><th>ملاحظات</th><th>طريقة قياس الأثر</th></tr>'+tr+"</table></div>":"")+
 '<div class="sec"><h3>الشواهد</h3><div class="ev">'+ev+"</div></div>"+
-'<div class="sig"><div><b>'+T.ex+"</b>"+esc(v("teacher")||"")+'</div><div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+'</div></div><div><b>'+T.role+"</b>"+esc(v("principal")||"")+'</div></div><div class="band"></div>'
+'<div class="sig'+(stampOn?"":" nost")+'"><div><b>'+T.ex+"</b>"+esc(v("teacher")||"")+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+'</div></div>':"")+'<div><b>'+T.role+"</b>"+esc(v("principal")||"")+'</div></div><div class="band"></div>'
 }
 function drawRows(){
 $("rows").innerHTML=rows.map(function(r,i){return '<div class="row" data-i="'+i+'"><label>المعيار</label><input data-k="c" value="'+esc(r.c)+'"><div class="two"><div><label>حالة التحقق</label><select data-k="s"><option'+(r.s==="تحقق"?" selected":"")+'>تحقق</option><option'+(r.s!=="تحقق"?" selected":"")+'>لم يتحقق</option></select></div><div><label>ملاحظات</label><input data-k="n" value="'+esc(r.n)+'"></div></div><label>طريقة قياس الأثر</label><input data-k="m" value="'+esc(r.m)+'"><button type="button" class="del" data-del="'+i+'">حذف</button></div>'}).join("")
@@ -249,13 +250,13 @@ finally{b.disabled=false;b.textContent=old}
 };
 $("reset").onclick=function(){["pname","executor","place","target","count","pdate","goal","goals"].forEach(function(i){$(i).value=""});$("pname").value="اسم البرنامج/النشاط: ";rows=[{c:"",s:"تحقق",n:"",m:""}];imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});drawRows();render()};
 $("stamp").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,500,"image/png",function(d){stamp=d;sto("rpt_stamp",d);render()})};
-$("stampDel").onclick=function(){stamp=null;$("stamp").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
+$("stampOn").checked=stampOn;$("stampOn").onchange=function(){stampOn=this.checked;sto("rpt_stampon",stampOn?"1":"0");render()};$("stampDel").onclick=function(){stamp=null;$("stamp").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
 try{var s=JSON.parse(sto("rpt_settings")||"{}");KEEP.forEach(function(k){if(s[k])$(k).value=s[k]});logo=sto("rpt_logo")||null;stamp=sto("rpt_stamp")||null}catch(e){}
 (function(){if(location.pathname.indexOf("/demo")===0)return;var G=$("gender")?"gender":"gv";fetch("/api/profile",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.saved)return;var M={dept:d.dept,school:d.school,principal:d.principal,teacher:d.teacher};M[G]=d.gv;for(var k in M){if(M[k]&&$(k))$(k).value=M[k]}render()}).catch(function(){})})();
 drawRows();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=13");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=15");
 var nm=($("pname").value.replace("اسم البرنامج/النشاط:","").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
 var _dc={};Array.prototype.forEach.call($("sheet").querySelectorAll(".dec"),function(e){var _u=e.getAttribute("data-t");if(_u)_dc[e.getAttribute("data-s")]=_u;e.remove()});var blob;try{blob=await window.muyassirWord($("sheet"),{title:nm,evH:($("evSel").value==="1"?340:130),evBig:$("evSel").value==="1",deco:(_dc.r||_dc.l)?_dc:null})}finally{icons();decorate()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);

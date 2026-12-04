@@ -113,6 +113,7 @@ body{background:#fff}
 .sheet{box-shadow:none;margin:0;transform:none!important}
 .stage{height:auto!important}
 }
+.nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -165,7 +166,7 @@ body{background:#fff}
 
 <fieldset><legend>التوقيعات</legend>
 <label>اسم مديرة / مدير المدرسة</label><input id="principal">
-<label>صورة الختم (اختياري)</label><input type="file" id="stampIn" accept="image/*"><button type="button" class="del" id="stampDel" style="width:100%">إزالة الختم</button>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="stampOn" style="width:auto;margin:0"> إظهار خانة الختم في التقرير</label><label>صورة الختم (اختياري)</label><input type="file" id="stampIn" accept="image/*"><button type="button" class="del" id="stampDel" style="width:100%">إزالة الختم</button>
 <p class="hint">يُحفظ الختم والشعار في متصفحك ويظهران أيضًا في بقية النماذج.</p></fieldset>
 <button class="main" id="pdf" type="button">حفظ PDF</button>
 <button class="del" id="reset" type="button" style="width:100%">مسح بيانات الشهادة</button>
@@ -178,7 +179,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var SET={};try{SET=JSON.parse(sto("rpt_settings")||"{}")}catch(e){}
-var bg=sto("rpt_cert_bg")||null,veilK=sto("rpt_cert_veil")||"0",logo=sto("rpt_logo")||null,stamp=sto("rpt_stamp")||null,SAVED=["dept","school","gender","teacher","principal","role"];
+var bg=sto("rpt_cert_bg")||null,veilK=sto("rpt_cert_veil")||"0",logo=sto("rpt_logo")||null,stamp=sto("rpt_stamp")||null,stampOn=sto("rpt_stampon")!=="0",SAVED=["dept","school","gender","teacher","principal","role"];
 var ROLES=[["المعلم","المعلمة"],["الموجّه الطلابي","الموجّهة الطلابية"],["وكيل المدرسة","وكيلة المدرسة"],["رائد النشاط","رائدة النشاط"]];
 var CT={ctitle:"شهادة شكر وتقدير",copen:"تتقدّم {المدرسة} بخالص الشكر والتقدير إلى",rpre:"وذلك على",rwish:"متمنّين لكم دوام التوفيق والنجاح.",roleC:"",prinC:""};
 var CTP={ctitle:["شهادة شكر وتقدير","شهادة تقدير","شهادة شكر","شهادة تميّز","شهادة تفوّق","شهادة إنجاز","شهادة مشاركة","شهادة حضور","شهادة إتمام"],
@@ -276,7 +277,7 @@ function sheetHtml(t,o,sfx){var f=$("gender").value==="f",v=function(i){return $
 '<p class="to">'+(ty?esc(ty)+" / ":"")+'<span class="nm">'+(nm?esc(nm):"……………………")+"</span></p>"+
 "<p>"+(rs?esc(v("rpre")||CT.rpre)+" "+esc(rs):"وذلك تقديرًا لجهودكم المتميزة")+(wsh?"، "+esc(wsh)+(/[.!؟?]$/.test(wsh)?"":"."):".")+"</p>"+
 (dt?'<p class="dt">التاريخ: '+esc(dt)+"</p>":"")+"</div>"+
-'<div class="sig"><div><b>'+esc(v("roleC")||ROLES[+$("role").value||0][f?1:0])+"</b>"+esc(v("teacher"))+'</div><div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div><div><b>"+esc(v("prinC")||(f?"مديرة المدرسة":"مدير المدرسة"))+"</b>"+esc(v("principal"))+"</div></div></div>"+
+'<div class="sig'+(stampOn?"":" nost")+'"><div><b>'+esc(v("roleC")||ROLES[+$("role").value||0][f?1:0])+"</b>"+esc(v("teacher"))+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+esc(v("prinC")||(f?"مديرة المدرسة":"مدير المدرسة"))+"</b>"+esc(v("principal"))+"</div></div></div>"+
 '<div class="band"></div>';}finally{tplK=st;ornK=so;SFX=ss}return fixSvg(out)}
 function varsStyle(){return ["p","g1","g2","tl","b","gr"].map(function(k){return "--"+k+":"+TC[k]}).join(";")}
 function buildGal(){var g=$("gal"),bs=g.querySelectorAll("button");if(bs.length!==GAL.length){g.innerHTML=GAL.map(function(x,i){return '<button type="button" data-i="'+i+'"><div class="thw"><div class="sheet mini"></div></div><span>'+x.n+"</span></button>"}).join("");bs=g.querySelectorAll("button")}
@@ -298,7 +299,7 @@ $("bgGuide").onchange=render;
 $("logoIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
 $("logoDel").onclick=function(){logo=null;$("logoIn").value="";$("moeMsg").textContent="";try{localStorage.removeItem("rpt_logo")}catch(e){}render()};
 $("stampIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,500,"image/png",function(d){stamp=d;sto("rpt_stamp",d);render()})};
-$("stampDel").onclick=function(){stamp=null;$("stampIn").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
+$("stampOn").checked=stampOn;$("stampOn").onchange=function(){stampOn=this.checked;sto("rpt_stampon",stampOn?"1":"0");render()};$("stampDel").onclick=function(){stamp=null;$("stampIn").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
 document.addEventListener("paste",function(e){var cd=e.clipboardData;if(!cd)return;if(e.defaultPrevented)return;var ae=e.target&&e.target.tagName?e.target:document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=="file")return;var m=$("moeMsg"),
 done=function(f){e.preventDefault();shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render();m.textContent="تمت إضافة الشعار من الحافظة."})},fs=cd.files||[],i,mm;
 for(i=0;i<fs.length;i++){if(/^image\//.test(fs[i].type)){done(fs[i]);return}}
