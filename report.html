@@ -79,6 +79,7 @@ body{background:#fff}
 .sheet{box-shadow:none;margin:0;min-height:297mm}
 }
 .nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+.sheet.sq .info div,.sheet.sq .sec,.sheet.sq .bar,.sheet.sq .ev div{border-radius:0}
 </style>
 </head>
 <body>
@@ -90,7 +91,7 @@ body{background:#fff}
 <label>اسم المدرسة</label><input id="school">
 <div class="two"><div><label>الصيغة</label><select id="gender"><option value="f">مؤنث (معلمات، طالبات)</option><option value="m">مذكر (معلمون، طلاب)</option></select></div>
 </div>
-<div class="two"><div><label>لون الإطارات والأشرطة</label><select id="clr"><option value="n">كحلي (الافتراضي)</option><option value="g">أخضر</option><option value="t">تركوازي</option><option value="b">أزرق</option><option value="d">بيج</option><option value="v">بنفسجي</option><option value="m">موف</option><option value="s">أزرق مخضر داكن</option><option value="k">رمادي</option></select></div><div><label>محاذاة النصوص</label><select id="aln"><option value="c">وسط (الافتراضي)</option><option value="r">يمين</option></select></div></div>
+<div class="two"><div><label>لون الإطارات والأشرطة</label><select id="clr"><option value="n">كحلي (الافتراضي)</option><option value="g">أخضر</option><option value="t">تركوازي</option><option value="b">أزرق</option><option value="d">بيج</option><option value="v">بنفسجي</option><option value="m">موف</option><option value="s">أزرق مخضر داكن</option><option value="k">رمادي</option></select></div><div><label>محاذاة النصوص</label><select id="aln"><option value="c">وسط (الافتراضي)</option><option value="r">يمين</option></select></div></div><div class="two"><div><label>نمط الإطارات</label><select id="frm"><option value="r">مدوّرة (الافتراضي)</option><option value="s">حادة</option></select></div></div>
 <div class="two"><div><label>الزخرفة الجانبية (ورد خفيف على الجانبين)</label><select id="decSel"><option value="0">بدون زخرفة</option><option value="1">١ — غصن ورد متعرّج</option><option value="2">٢ — غصن ناعم</option><option value="3">٣ — زهور متناثرة</option></select></div><div><label>أيقونات العناوين</label><select id="icoSel"><option value="0">بدون أيقونات</option><option value="1">إظهار الأيقونات</option></select></div></div>
 <div class="two"><div><label>حجم الشواهد (PDF وWord)</label><select id="evSel"><option value="0">مضغوطة (في نفس الصفحة)</option><option value="1">كبيرة (الشواهد في صفحة مستقلة)</option></select></div></div>
 <p class="hint" style="background:rgba(44,125,181,.12);border-radius:8px;padding:6px 10px;margin:6px 0 4px">أسرع طريقة: افتح رابط الشعار في الأسفل، انقر على الصورة بالزر الأيمن واختر «نسخ الصورة»، ثم ارجع إلى هذه الصفحة واضغط Ctrl + V.</p>
@@ -125,7 +126,7 @@ body{background:#fff}
 <script>
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-var KEEP=["dept","school","gender","teacher","principal","clr","aln"];
+var KEEP=["dept","school","gender","teacher","principal","clr","aln","frm"];
 var CLR={n:"#15445a",g:"#07a869",t:"#0da9a6",b:"#3d7eb9",d:"#c1b489",k:"#c2c1c1",v:"#351375",m:"#7258a4",s:"#218caa"};var CLG={g:["#067a4d","#067a4d"],t:["#0a7f7d","#0a7f7d"],b:["#2a5f93","#2a5f93"],d:["#7a6a3a","#7a6a3a"],k:["#5f5f5f","#5f5f5f"],v:["#351375","#351375"],m:["#5a428a","#5a428a"],s:["#176f89","#176f89"]};var CLL={n:["#3d7eb9","#07a869"],v:["#351375","#7258a4"],m:["#7258a4","#3d7eb9"],s:["#218caa","#69cee3"]};var CLBG={d:"#a8975c"};var CLB={d:"#15445a",k:"#15445a"};
 var FIELDS=KEEP.concat(["pname","executor","place","target","count","pdate","goal","goals"]);
 var rows=[{c:"",s:"تحقق",n:"",m:""}],imgs=[null,null,null,null],logo=null,stamp=null,stampOn=sto("rpt_stampon")!=="0";
@@ -162,7 +163,7 @@ var c0=(getComputedStyle(sh).getPropertyValue("--g1")||"").trim(),m=/^#?([0-9a-f
 Array.prototype.forEach.call(sh.querySelectorAll(".sec h3"),function(h){var t=(h.textContent||"").replace(/[:：\s]+$/,"").trim(),d=P[t];if(!d)return;var sp=document.createElement("span");sp.className="ico";sp.setAttribute("style","display:inline-block;vertical-align:-.28em;margin-left:.45em;line-height:0");sp.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:'+ic+';stroke:currentColor">'+d+"</svg>";h.insertBefore(sp,h.firstChild)})}
 function render(){render0();icons();decorate()}
 function render0(){
-var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");
+var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
 var L=logo,f=$("gender").value==="f",v=function(i){return $(i).value.trim()};
 var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"المستهدفون",ben:f?"المستفيدات":"المستفيدين",role:f?"مديرة المدرسة":"مدير المدرسة",who:f?"المعلمة":"المعلم"};
 var info=[["البرنامج","pname"]];

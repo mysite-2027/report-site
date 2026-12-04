@@ -90,6 +90,7 @@ body{background:#fff}
 .ev.pf.n2 div{height:64mm}.ev.pf.n3 div,.ev.pf.n4 div{height:54mm}
 .ev.pf.a1.n1 div{height:120mm}.ev.pf.a1.n2 div{height:86mm}.ev.pf.a1.n3 div,.ev.pf.a1.n4 div{height:68mm}
 .nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
+.sheet.sq .info div,.sheet.sq .sec,.sheet.sq .bar,.sheet.sq .ev div{border-radius:0}
 </style>
 </head>
 <body>
@@ -100,7 +101,7 @@ body{background:#fff}
 <label>الإدارة العامة للتعليم</label><input id="dept" value="الإدارة العامة للتعليم بمنطقة الرياض" placeholder="اكتب اسم الإدارة">
 <label>اسم المدرسة</label><input id="school">
 <div class="two"><div><label>الصيغة</label><select id="gender"><option value="f">مؤنث (معلمة، طالبات)</option><option value="m">مذكر (معلم، طلاب)</option></select></div></div>
-<div class="two"><div><label>لون الإطارات والأشرطة</label><select id="clr"><option value="n">كحلي (الافتراضي)</option><option value="g">أخضر</option><option value="t">تركوازي</option><option value="b">أزرق</option><option value="d">بيج</option><option value="v">بنفسجي</option><option value="m">موف</option><option value="s">أزرق مخضر داكن</option><option value="k">رمادي</option></select></div><div><label>محاذاة النصوص</label><select id="aln"><option value="c">وسط (الافتراضي)</option><option value="r">يمين</option></select></div></div>
+<div class="two"><div><label>لون الإطارات والأشرطة</label><select id="clr"><option value="n">كحلي (الافتراضي)</option><option value="g">أخضر</option><option value="t">تركوازي</option><option value="b">أزرق</option><option value="d">بيج</option><option value="v">بنفسجي</option><option value="m">موف</option><option value="s">أزرق مخضر داكن</option><option value="k">رمادي</option></select></div><div><label>محاذاة النصوص</label><select id="aln"><option value="c">وسط (الافتراضي)</option><option value="r">يمين</option></select></div></div><div class="two"><div><label>نمط الإطارات</label><select id="frm"><option value="r">مدوّرة (الافتراضي)</option><option value="s">حادة</option></select></div></div>
 <p class="hint" style="background:rgba(44,125,181,.12);border-radius:8px;padding:6px 10px;margin:6px 0 4px">أسرع طريقة: افتح رابط الشعار في الأسفل، انقر على الصورة بالزر الأيمن واختر «نسخ الصورة»، ثم ارجع إلى هذه الصفحة واضغط Ctrl + V.</p>
 <p class="hint" id="moeMsg"></p>
 <label>أو ارفع ملف شعار وزارة التعليم (اختياري)</label><input type="file" id="logo" accept="image/*">
@@ -132,7 +133,7 @@ body{background:#fff}
 <script>
 var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-var KEEP=["dept","school","gender","teacher","principal","clr","aln"];
+var KEEP=["dept","school","gender","teacher","principal","clr","aln","frm"];
 var CLR={n:"#15445a",g:"#07a869",t:"#0da9a6",b:"#3d7eb9",d:"#c1b489",k:"#c2c1c1",v:"#351375",m:"#7258a4",s:"#218caa"};var CLG={g:["#067a4d","#067a4d"],t:["#0a7f7d","#0a7f7d"],b:["#2a5f93","#2a5f93"],d:["#7a6a3a","#7a6a3a"],k:["#5f5f5f","#5f5f5f"],v:["#351375","#351375"],m:["#5a428a","#5a428a"],s:["#176f89","#176f89"]};var CLL={n:["#3d7eb9","#07a869"],v:["#351375","#7258a4"],m:["#7258a4","#3d7eb9"],s:["#218caa","#69cee3"]};var CLBG={d:"#a8975c"};var CLB={d:"#15445a",k:"#15445a"};
 var FIELDS=KEEP.concat(["subj","cls","year","term"]);
 var AX=["أداء الواجبات الوظيفية","التفاعل مع المجتمع المهني","التفاعل مع أولياء الأمور","التنوع في استراتيجيات التدريس","تحسين نتائج المتعلمين","إعداد وتنفيذ خطة التعلم","توظيف تقنيات ووسائل التعلم المناسبة","تهيئة البيئة التعليمية","الإدارة الصفية","تحليل نتائج المتعلمين وتشخيص مستوياتهم","تنوع أساليب التقويم"];
@@ -169,7 +170,7 @@ function clean(o){var R=[];if(!o||!Array.isArray(o.rows))return null;o.rows.slic
 var f=o.f&&typeof o.f==="object"?o.f:{};return{rows:R,f:{subj:String(f.subj||"").slice(0,100),cls:String(f.cls||"").slice(0,100),year:String(f.year||"").slice(0,50),term:["","الأول","الثاني","الفصلان الأول والثاني"].indexOf(f.term)>-1?f.term:""}}}
 function apply(c){if(!c)return;rows=c.rows.length?c.rows:[{ax:0,t:"",d:"",desc:"",imp:"",im:[]}];["subj","cls","year","term"].forEach(function(k){$(k).value=c.f[k]||""});drawRows();render()}
 function render(){
-var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");
+var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
 var L=logo,f=$("gender").value==="f",v=function(i){return $(i).value.trim()};
 var T={role:f?"مديرة المدرسة":"مدير المدرسة",who:f?"المعلمة":"المعلم",st:f?"الطالبات":"الطلاب"};
 var used=rows.filter(function(r){return r.t||r.d||r.desc||r.imp||r.im.length});$("evn").textContent=used.length;
