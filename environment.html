@@ -80,6 +80,10 @@ table.v td.nt{text-align:right;font-size:.95em}
 table.v td.mk{font-size:1.15em;color:var(--g2);font-weight:800}
 table.t.v td{height:24px;padding:2px 6px}
 .sheet .nb{font-size:.88em;line-height:1.55;padding:5px 12px}
+.g{display:flex;gap:6px;margin:1px 0}.g b{color:var(--g1)}.g span{flex:0 1 auto}
+.sec.gl{font-size:.9em;line-height:1.45;padding:5px 14px}.sec.gl h3{margin:0 0 3px}
+.sheet:not(.al-c) .sec.gl .g{justify-content:flex-start;text-align:right}
+.sheet.al-c .sec.gl .g{justify-content:center}
 .nb{border:2px solid var(--p);border-radius:14px;padding:7px 12px;break-inside:avoid;display:flex;gap:10px;align-items:flex-start}
 .nb b{color:var(--g1);white-space:nowrap}
 .nb span{white-space:pre-wrap;flex:1}
@@ -170,6 +174,7 @@ sv?r.readAsText(file):r.readAsDataURL(file)}
 
 function drawRows(){$("rows").innerHTML=rows.map(function(r,i){return '<div class="row" data-i="'+i+'"><label>العنصر '+(i+1)+'</label><input data-k="t" value="'+esc(r.t)+'"><div class="two"><div><label>التقدير</label><select data-k="r"><option value="">—</option>'+RT.map(function(x,j){return '<option value="'+j+'"'+(String(r.r)===String(j)?" selected":"")+">"+x+"</option>"}).join("")+'</select></div><div><label>ملاحظات (اختياري)</label><input data-k="n" value="'+esc(r.n)+'"></div></div><button type="button" class="del" data-del="'+i+'">حذف</button></div>'}).join("")}
 function GW(t){var f=$("gv").value==="f";return f?t.replace(/الطلبة/g,"الطالبات").replace(/كل طالب /g,"كل طالبة "):t.replace(/الطلبة/g,"الطلاب")}
+function LS(h,t){return '<div class="sec gl"><h3>'+h+'</h3>'+t.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){return '<div class="g"><b>'+(i+1)+'-</b><span>'+esc(GW(x))+'</span></div>'}).join("")+"</div>"}
 var lastG=null;
 function gfix(t,f){return f?t.replace(/الطلبة|الطلاب/g,"الطالبات").replace(/كل طالب(?!ة)/g,"كل طالبة"):t.replace(/الطلبة|الطالبات/g,"الطلاب").replace(/كل طالبة/g,"كل طالب")}
 function applyGender(){var f=$("gv").value==="f";["pos","rec"].forEach(function(i){$(i).value=gfix($(i).value,f)});rows.forEach(function(r){r.t=gfix(r.t,f)});drawRows()}
@@ -185,8 +190,8 @@ $("sheet").innerHTML=
 '<div class="info"><div class="w"><b>اسم '+(gv?"المنفّذة":"المنفّذ")+":</b>"+esc(v("visitor")||"—")+"</div>"+"<div><b>المادة:</b>"+esc(v("subj")||"—")+"</div><div><b>الصف / الشعبة:</b>"+esc(v("cls")||"—")+"</div><div><b>التاريخ:</b>"+esc(dt||"—")+"</div><div><b>الفصل الدراسي:</b>"+esc(v("lesson")||"—")+"</div><div class=\"w\"><b>مكان التنفيذ:</b>"+esc(v("place")||"—")+"</div></div>"+
 '<div class="sec"><h3>عناصر التهيئة</h3><table class="t v"><tr><th style="width:6%">م</th><th style="width:36%">عنصر التهيئة</th><th style="width:8%">'+RT[0]+'</th><th style="width:9%">'+RT[1]+'</th><th style="width:8%">'+RT[2]+'</th><th style="width:9%">'+RT[3]+'</th><th style="width:24%">ملاحظات</th></tr>'+tb+"</table></div>"+
 (evs?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+evs+"</div></div>":"")+
-(pos?'<div class="nb"><b>الأهداف:</b><span>'+pos.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){return (i+1)+"- "+esc(GW(x))}).join("<br>")+"</span></div>":"")+
-(rec?'<div class="nb"><b>خطوات التنفيذ:</b><span>'+rec.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){return (i+1)+"- "+esc(GW(x))}).join("<br>")+"</span></div>":"")+
+(pos?LS("الأهداف",pos):"")+
+(rec?LS("خطوات التنفيذ",rec):"")+
 '<div class="sig4'+(stampOn?"":" nost")+'"><div><b>'+(gv?"المنفّذة":"المنفّذ")+'</b><div class="sg"></div>'+esc(v("visitor"))+"</div>"+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+(gp?"مديرة المدرسة":"مدير المدرسة")+'</b><div class="sg"></div>'+esc(v("principal"))+"</div></div>"+
 '<div class="band"></div>'
 }
