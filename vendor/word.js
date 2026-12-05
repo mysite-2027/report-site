@@ -254,7 +254,7 @@
         else kids = [para([runs(it.textContent.trim() || " ", { color: "6B7280" })], { alignment: CEN, spacing: { after: 0 } })];
         return cell(kids, wide ? q * 4 : half, { borders: BOX, columnSpan: wide ? 4 : 2 });
       };
-      if (pf && cnt === 1) {
+      if (cnt === 1) {
         rows.push(new D.TableRow({ cantSplit: true, height: { value: 1500, rule: D.HeightRule.ATLEAST }, children: [one(items[0], true)] }));
         return table(rows, [q, q, q, q]);
       }
