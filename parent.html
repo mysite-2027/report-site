@@ -44,6 +44,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .info div{border:1.5px solid var(--p);border-radius:10px;padding:5px 10px;display:flex;gap:6px;justify-content:center;text-align:center}
 .info b{color:var(--g2);white-space:nowrap}
 .info .w{grid-column:1/-1}
+.info.oddfull div:last-child:nth-child(odd){grid-column:1/-1}
 .sec{border:2px solid var(--p);border-radius:18px;padding:8px 14px;break-inside:avoid}
 .sec h3{margin:0 0 6px;color:var(--g1);font-size:1.05em;text-align:center}
 .sec p{margin:2px 0;text-align:right;white-space:pre-wrap}
@@ -89,7 +90,7 @@ table.at th.sp,table.at td.sp{border:0;background:#fff;padding:0;width:2%}
 .nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 .sheet.sq .info div,.sheet.sq .sec,.sheet.sq .bar,.sheet.sq .ev div{border-radius:0}
 .sig4{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;text-align:center;padding-top:10px}
-.sig4 b{display:block;color:var(--g1)}
+.sig4.s3{grid-template-columns:1fr 1fr 1fr}.sig4 b{display:block;color:var(--g1)}
 .sig4 .st{height:26mm;display:flex;align-items:center;justify-content:center}
 .sig4 .st img{max-height:26mm;max-width:100%;object-fit:contain}
 .sig4 .sg{display:none}
@@ -164,10 +165,10 @@ var L=logo;
 $("sheet").innerHTML=
 '<div class="sh-head"><div class="tx">'+esc(v("dept")||"الإدارة العامة للتعليم بمنطقة الرياض")+"<span>"+esc(v("school")||"اسم المدرسة")+"</span></div><div>"+(L?'<img alt="" src="'+L+'">':"")+"</div></div>"+
 '<div class="bar">نموذج التواصل مع ولي الأمر</div>'+
-'<div class="info">'+info("الفصل الدراسي","term")+(whole?"":info("اسم "+(f?"الطالبة":"الطالب"),"sname"))+info("الصف","sgrade")+info("الفصل / الشعبة","ssect")+(whole?"":info("اسم ولي الأمر","pname")+info("صلة القرابة","prel"))+info("اليوم / التاريخ","vdate")+info("وسيلة التواصل","way")+($("respOn").checked?info("استجابة ولي الأمر","resp"):"")+"</div>"+
+'<div class="info oddfull">'+info("الفصل الدراسي","term")+(whole?"":info("اسم "+(f?"الطالبة":"الطالب"),"sname"))+info("الصف","sgrade")+info("الفصل / الشعبة","ssect")+(whole?"":info("اسم ولي الأمر","pname")+info("صلة القرابة","prel"))+info("اليوم / التاريخ","vdate")+info("وسيلة التواصل","way")+($("respOn").checked?info("استجابة ولي الأمر","resp"):"")+"</div>"+
 psec("الهدف من التواصل","goals")+psec("ملخص التواصل","sum")+
 (evs?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+evs+"</div></div>":"")+
-'<div class="sig4'+(stampOn?"":" nost")+'"><div><b>'+(f?"المعلمة":"المعلم")+'</b><div class="sg"></div>'+esc(v("coord"))+'</div><div><b>ولي الأمر</b><div class="sg"></div>'+esc(whole?"":v("pname"))+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+(f?"مديرة المدرسة":"مدير المدرسة")+'</b><div class="sg"></div>'+esc(v("principal"))+"</div></div>"+
+'<div class="sig4'+(stampOn?"":" nost")+(v("pname")&&!whole?"":" s3")+'"><div><b>'+(f?"المعلمة":"المعلم")+'</b><div class="sg"></div>'+esc(v("coord"))+'</div>'+(v("pname")&&!whole?'<div><b>ولي الأمر</b><div class="sg"></div>'+esc(v("pname"))+"</div>":"")+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+(f?"مديرة المدرسة":"مدير المدرسة")+'</b><div class="sg"></div>'+esc(v("principal"))+"</div></div>"+
 '<div class="band"></div>'
 }
 function fitEv(){var sh=$("sheet");sh.style.removeProperty("--evh");var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
@@ -223,7 +224,7 @@ if(window.MuyassirDeco)MuyassirDeco.attach({ev:true});
 render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=18");
 var nm=("التواصل مع ولي الأمر "+($("sname").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
 var blob;try{blob=await window.muyassirWord($("sheet"),(function(){var o=window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm};o.evH=340;return o})())}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
