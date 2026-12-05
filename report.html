@@ -101,9 +101,9 @@ body{background:#fff}
 <button type="button" class="del" id="logoDel">إزالة الشعار</button>
 <p class="hint">لا يتضمن هذا الموقع أي شعار حكومي. افتح <a href="https://www.moe.gov.sa/assets/logos/moe-logo.png" target="_blank" rel="noopener">رابط الشعار</a> ثم: <b>من الكمبيوتر</b> انقر على الصورة بالزر الأيمن واختر «نسخ الصورة»، وارجع هنا واضغط Ctrl + V. أو <b>من الجوال أو الكمبيوتر</b> اختر «حفظ الصورة» ثم اضغط «Choose File» أعلاه واختر الصورة من جهازك. تأكد أن استخدامك للشعار مسموح في جهتك.</p></fieldset>
 <fieldset><legend>بيانات البرنامج</legend>
-<label>نوع التقرير</label><select id="kind"><option>برنامج</option><option>استراتيجية</option><option>نشاط</option></select><label>اسم البرنامج / الاستراتيجية / النشاط</label><input id="pname" value="اسم البرنامج: ">
+<label>نوع التقرير</label><select id="kind"><option>برنامج</option><option>استراتيجية</option><option>نشاط</option><option>إذاعة مدرسية</option></select><label>اسم البرنامج / الاستراتيجية / النشاط / الإذاعة</label><input id="pname" value="اسم البرنامج: ">
 <label>اسم المنفّذة / المنفّذ</label><input id="executor">
-<div class="two"><div><label>مكان التنفيذ</label><input id="place"></div><div><label>المستهدفات / المستهدفون</label><input id="target"></div></div>
+<div class="two"><div><label>مكان التنفيذ</label><input id="place" list="places" placeholder="اختر أو اكتب"><datalist id="places"><option value="الفصل"><option value="معمل الحاسب"><option value="معمل العلوم"><option value="مصادر التعلم"><option value="قاعة الاجتماعات"><option value="مكتب المدير"><option value="الساحة الداخلية"><option value="الساحة الخارجية"><option value="غرفة المعلمين"></datalist></div><div><label>المستهدفات / المستهدفون</label><input id="target"></div></div>
 <div class="two"><div><label>عدد المستفيدات / المستفيدين</label><input id="count" inputmode="numeric"></div><div><label>تاريخ التنفيذ</label><input id="pdate" placeholder="الأحد 17-3-1448 هـ"></div></div></fieldset>
 <fieldset><legend>الأهداف</legend>
 <label>الهدف العام</label><textarea id="goal"></textarea>
@@ -164,12 +164,12 @@ var c0=(getComputedStyle(sh).getPropertyValue("--g1")||"").trim(),m=/^#?([0-9a-f
 Array.prototype.forEach.call(sh.querySelectorAll(".sec h3"),function(h){var t=(h.textContent||"").replace(/[:：\s]+$/,"").trim(),d=P[t];if(!d)return;var sp=document.createElement("span");sp.className="ico";sp.setAttribute("style","display:inline-block;vertical-align:-.28em;margin-left:.45em;line-height:0");sp.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:'+ic+';stroke:currentColor">'+d+"</svg>";h.insertBefore(sp,h.firstChild)})}
 function fitEv(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
 function render(){render0();icons();decorate();fitEv()}
-function kindSw(){var k=$("kind").value,pf="اسم "+(k==="برنامج"?"البرنامج":k==="نشاط"?"النشاط":"الاستراتيجية")+": ",m=$("pname").value.match(/^اسم (البرنامج|الاستراتيجية|النشاط)(\/النشاط)?: ?/);if(m)$("pname").value=pf+$("pname").value.slice(m[0].length)}
-function render0(){
+function kindSw(){var k=$("kind").value,pf="اسم "+(k==="برنامج"?"البرنامج":k==="نشاط"?"النشاط":k==="إذاعة مدرسية"?"الإذاعة المدرسية":"الاستراتيجية")+": ",m=$("pname").value.match(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?: ?/);if(m)$("pname").value=pf+$("pname").value.slice(m[0].length)}
+function render0(){var _f=$("gender").value==="f",_po=$("places").options,_pi=$("place");for(var _i=0;_i<_po.length;_i++){var _v=_po[_i].value;if(/^غرفة المعلم/.test(_v))_po[_i].value=_f?"غرفة المعلمات":"غرفة المعلمين";if(/^مكتب المدير/.test(_v))_po[_i].value=_f?"مكتب المديرة":"مكتب المدير"}if(_f){if(_pi.value==="غرفة المعلمين")_pi.value="غرفة المعلمات";if(_pi.value==="مكتب المدير")_pi.value="مكتب المديرة"}else{if(_pi.value==="غرفة المعلمات")_pi.value="غرفة المعلمين";if(_pi.value==="مكتب المديرة")_pi.value="مكتب المدير"}
 var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
 var L=logo,f=$("gender").value==="f",v=function(i){return $(i).value.trim()};
 var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"المستهدفون",ben:f?"المستفيدات":"المستفيدين",role:f?"مديرة المدرسة":"مدير المدرسة",who:f?"المعلمة":"المعلم"};
-var KK=$("kind").value||"برنامج",KN={"برنامج":{n:"البرنامج",a:"برنامج"},"استراتيجية":{n:"الاستراتيجية",a:"استراتيجية"},"نشاط":{n:"النشاط",a:"نشاط"}}[KK];
+var KK=$("kind").value||"برنامج",KN={"برنامج":{n:"البرنامج",a:"برنامج"},"استراتيجية":{n:"الاستراتيجية",a:"استراتيجية"},"نشاط":{n:"النشاط",a:"نشاط"},"إذاعة مدرسية":{n:"الإذاعة المدرسية",a:"إذاعة مدرسية"}}[KK];
 var goals=v("goals").split("\n").map(function(s){return s.trim()}).filter(Boolean);
 var tr=rows.filter(function(r){return r.c||r.n||r.m}).map(function(r){return "<tr><td>"+esc(r.c)+"</td><td>"+esc(r.s)+"</td><td>"+esc(r.n)+"</td><td>"+esc(r.m)+"</td></tr>"}).join("");
 var have=imgs.filter(Boolean),ev=(have.length?have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}):imgs.map(function(d,i){return "<div>الشاهد "+(i+1)+"</div>"})).join("");
@@ -216,7 +216,7 @@ hide(body,true);sh.classList.add("evbig");decorate();B=await shot();
 }finally{hide(body,false);if(ev)hide([ev],false);sh.classList.remove("evbig");decorate()}
 var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
 [A,B].forEach(function(cv,i){if(i)pdf.addPage();var h=cv.height*210/cv.width,k=h>297?297/h:1;pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",(210-210*k)/2,0,210*k,h*k)});
-var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
+var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
 var blob=pdf.output("blob");
 if(dl){await dl.save({filename:nm+".pdf",data:blob})}else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".pdf";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 }
@@ -245,7 +245,7 @@ P.x.drawImage(cv,0,y,cv.width,end-y,0,oy,cv.width,end-y);
 if(end>=cEnd){if(H-bandPx-gap-sigPx-(oy+end-y)>=gap)addSig(P);else extra=true}
 addBand(P);push(P);y=end}
 if(extra){var P2=mkPage();if(!first)P2.x.drawImage(cv,0,0,cv.width,hb,0,0,cv.width,hb);addSig(P2);addBand(P2);push(P2)}
-var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
+var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
 var blob=pdf.output("blob");
 if(dl){await dl.save({filename:nm+".pdf",data:blob})}
 else{var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".pdf";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
@@ -262,7 +262,7 @@ drawRows();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
 if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
-var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
+var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
 var _dc={};Array.prototype.forEach.call($("sheet").querySelectorAll(".dec"),function(e){var _u=e.getAttribute("data-t");if(_u)_dc[e.getAttribute("data-s")]=_u;e.remove()});var blob;try{blob=await window.muyassirWord($("sheet"),{title:nm,evH:340,evBig:$("evSel").value==="1",deco:(_dc.r||_dc.l)?_dc:null})}finally{icons();decorate()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 if(m)m.textContent="تم تجهيز ملف Word. افتحه وعدّل ما تشاء.";
