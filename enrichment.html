@@ -50,9 +50,10 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .meth{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 10px}
 .meth div{font-size:1em}
 .ev{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ev div{border:1.5px solid var(--p);border-radius:10px;height:34mm;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
+.ev div{border:1.5px solid var(--p);border-radius:10px;height:var(--evh,34mm);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+.ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
 .bx{display:inline-block;width:12px;height:12px;border:1.5px solid var(--p);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
 .bx.on{background:var(--g2);border-color:var(--g2)}
 table.t{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
@@ -80,6 +81,7 @@ body{background:#fff}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="vendor/deco.js?v=3"></script>
+<script src="vendor/prof.js?v=1"></script>
 </head>
 <body>
 <header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>الخطة الإثرائية</h1><p>اكتب اسم المادة والطلاب المتميزين وأساليب وطرق التحفيز، فيظهر التقرير جاهزًا للحفظ.</p></header>
@@ -153,7 +155,7 @@ $("meths").innerHTML=METH.map(function(m,i){return '<label class="ck"><input typ
 $("enrs").innerHTML=ENR.map(function(m,i){return '<label class="ck"><input type="checkbox" data-e="'+i+'"> '+m+"</label>"}).join("");
 $("causes").innerHTML=CAUSE.map(function(m,i){return '<label class="ck"><input type="checkbox" data-c="'+i+'"> '+m+"</label>"}).join("");
 function drawRows(){$("rows").innerHTML=rows.map(function(r,i){return '<div class="row" data-i="'+i+'"><label>اسم الطالب / الطالبة</label><input data-k="n" value="'+esc(r.n)+'"><button type="button" class="del" data-del="'+i+'">حذف</button></div>'}).join("")}
-function render(){
+function render0(){
 var _s=$("sheet");_s.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];_s.style.setProperty("--g1",_g?_g[0]:"");_s.style.setProperty("--g2",_g?_g[1]:"");_s.style.setProperty("--tl",_g?_g[1]:"");(function(){var e=$("sheet"),k=$("clr").value,l=CLL[k]||[CLR[k]||"",CLR[k]||""];e.style.setProperty("--bt",CLB[k]||"");e.style.setProperty("--bp",CLBG[k]||"");e.style.setProperty("--b",l[0]);e.style.setProperty("--gr",l[1])})();_s.classList.toggle("al-r",$("alx").value==="r");_s.classList.toggle("sq",$("frm").value==="s");_s.classList.toggle("al-c",$("alx").value==="c");
 var f=$("gender").value==="f",S=f?"الطالبات":"الطلاب",one=f?"الطالبة":"الطالب",v=function(i){return $(i).value.trim()};
 var filled=rows.filter(function(r){return r.n||r.s||r.a||r.d||r.r}),cnt=rows.filter(function(r){return r.n.trim()}).length,show=filled.slice();
@@ -183,6 +185,8 @@ $("rows").addEventListener("change",function(e){var d=e.target.closest(".row");i
 $("rows").addEventListener("input",function(e){var d=e.target.closest(".row");if(d&&e.target.dataset.k){rows[+d.dataset.i][e.target.dataset.k]=e.target.value;render()}});
 $("rows").addEventListener("click",function(e){var i=e.target.dataset.del;if(i!=null){rows.splice(+i,1);if(!rows.length)rows.push({n:"",s:"",a:"",d:"",r:""});drawRows();render()}});
 $("addRow").onclick=function(){rows.push({n:"",s:"",a:"",d:"",r:""});drawRows()};
+function fitEv(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig,.sig3,.sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
+function render(){render0();fitEv()}
 $("reset").onclick=function(){rows=[{n:"",s:"",a:"",d:"",r:""}];meths=[];enrs=[];causes=[];imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});Array.prototype.forEach.call(document.querySelectorAll("#meths input,#enrs input,#causes input"),function(c){c.checked=false});["subj","cauOther","methOther","enrOther","cls","sect","pdate"].forEach(function(i){$(i).value=""});drawRows();render()};
 Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el,i){el.onchange=function(e){var f=e.target.files[0];if(f)shrink(f,1400,"image/jpeg",function(d){imgs[i]=d;render()});else{imgs[i]=null;render()}}});
 $("logoIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
@@ -233,9 +237,9 @@ if(window.MuyassirDeco)MuyassirDeco.attach({ev:true});
 drawRows();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=15");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
 var nm=("الخطة الإثرائية "+($("subj").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
-var blob;try{blob=await window.muyassirWord($("sheet"),(window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm}))}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
+var blob;try{blob=await window.muyassirWord($("sheet"),(function(){var o=window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm};o.evH=340;return o})())}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 if(m)m.textContent="تم تجهيز ملف Word. افتحه وعدّل ما تشاء.";
 }catch(e){if(m)m.textContent="تعذّر إنشاء ملف Word. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، أو استخدم حفظ PDF."}

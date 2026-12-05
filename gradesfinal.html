@@ -54,6 +54,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .ev div{border:1.5px solid var(--p);border-radius:10px;height:34mm;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+.ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
 .bx{display:inline-block;width:12px;height:12px;border:1.5px solid var(--p);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
 .bx.on{background:var(--g2);border-color:var(--g2)}
 table.t{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
@@ -94,6 +95,7 @@ body{background:#fff}
 <style id="pgst" media="print"></style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="vendor/prof.js?v=1"></script>
 </head>
 <body>
 <header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>سجل درجات أعمال السنة</h1><p>حدّد الأعمدة والصفوف، والصق الأسماء من Excel، ثم اطبعه طوليًا أو عرضيًا أو احفظه.</p></header>
@@ -247,7 +249,7 @@ finally{b.disabled=false;b.textContent=old}
 drawC();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=2");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
 var nm=("سجل درجات ختامي "+($("subj").value.trim()||"")+" "+($("cls").value.trim()||"")+" "+($("sect").value.trim()||"")).trim().replace(/[\\/:*?"<>|]/g,"-");
 var blob=await window.muyassirWord($("sheet"),{title:nm});
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);

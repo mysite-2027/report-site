@@ -50,9 +50,10 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .meth{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 10px}
 .meth div{font-size:1em}
 .ev{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ev div{border:1.5px solid var(--p);border-radius:10px;height:34mm;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
+.ev div{border:1.5px solid var(--p);border-radius:10px;height:var(--evh,34mm);overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+.ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
 .bx{display:inline-block;width:12px;height:12px;border:1.5px solid var(--p);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
 .bx.on{background:var(--g2);border-color:var(--g2)}
 table.t{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
@@ -92,6 +93,7 @@ table.at th.sp,table.at td.sp{border:0;background:#fff;padding:0;width:2%}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="vendor/deco.js?v=3"></script>
+<script src="vendor/prof.js?v=1"></script>
 </head>
 <body>
 <header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>تقرير حصة انتظار</h1><p>اكتب بيانات الحصة والأنشطة التي نفّذتها، فيظهر التقرير جاهزًا للحفظ والطباعة.</p></header>
@@ -163,7 +165,7 @@ SAVED.forEach(function(k){if(SET[k]&&$(k))$(k).value=SET[k]});
 $("acts").innerHTML=ACT.map(function(m,i){return '<label class="ck"><input type="checkbox" data-a="'+i+'"> '+m+"</label>"}).join("");
 function lines(t){return String(t||"").split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function numl(t){return '<ul class="lst">'+lines(t).map(function(x,i){return "<li>"+(i+1)+". "+esc(x)+"</li>"}).join("")+"</ul>"}
-function render(){
+function render0(){
 var _s=$("sheet");_s.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];_s.style.setProperty("--g1",_g?_g[0]:"");_s.style.setProperty("--g2",_g?_g[1]:"");_s.style.setProperty("--tl",_g?_g[1]:"");(function(){var e=$("sheet"),k=$("clr").value,l=CLL[k]||[CLR[k]||"",CLR[k]||""];e.style.setProperty("--bt",CLB[k]||"");e.style.setProperty("--bp",CLBG[k]||"");e.style.setProperty("--b",l[0]);e.style.setProperty("--gr",l[1])})();_s.classList.toggle("al-r",$("alx").value==="r");_s.classList.toggle("sq",$("frm").value==="s");_s.classList.toggle("al-c",$("alx").value==="c");
 var v=function(i){return $(i).value.trim()},f=$("gv").value==="f",RL=$("role").value==="c"?(f?"الموجهة الطلابية":"الموجه الطلابي"):(f?"المعلمة":"المعلم"),EX=RL+(f?" المنفذة":" المنفذ");
 var info=function(l,w,full){return '<div'+(full?' class="w"':"")+"><b>"+l+":</b>"+esc(v(w)||"—")+"</div>"};
@@ -185,6 +187,8 @@ $("sheet").innerHTML=
 }
 IDS.forEach(function(i){$(i).addEventListener("input",function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}render()})});
 $("acts").addEventListener("change",function(e){var i=+e.target.dataset.a;if(isNaN(i))return;var k=acts.indexOf(i);if(e.target.checked&&k<0)acts.push(i);if(!e.target.checked&&k>-1)acts.splice(k,1);render()});
+function fitEv(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig,.sig3,.sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
+function render(){render0();fitEv()}
 $("reset").onclick=function(){["vdate","period","cls","sect","cnt","subj","actOther","topic","goals","notes"].forEach(function(i){$(i).value=""});acts=[];imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});Array.prototype.forEach.call(document.querySelectorAll("#acts input"),function(c){c.checked=false});render()};
 Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el,i){el.onchange=function(e){var f=e.target.files[0];if(f)shrink(f,1400,"image/jpeg",function(d){imgs[i]=d;render()});else{imgs[i]=null;render()}}});
 $("logoIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
@@ -236,9 +240,9 @@ if(window.MuyassirDeco)MuyassirDeco.attach({ev:true});
 render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=15");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
 var nm=("تقرير حصة انتظار "+($("subj").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
-var blob;try{blob=await window.muyassirWord($("sheet"),(window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm}))}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
+var blob;try{blob=await window.muyassirWord($("sheet"),(function(){var o=window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm};o.evH=340;return o})())}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 if(m)m.textContent="تم تجهيز ملف Word. افتحه وعدّل ما تشاء.";
 }catch(e){if(m)m.textContent="تعذّر إنشاء ملف Word. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، أو استخدم حفظ PDF."}

@@ -60,6 +60,7 @@ table.imp td{border:1px solid var(--l);padding:4px 6px;text-align:center;vertica
 .ev div{border:1.5px solid var(--p);border-radius:10px;height:34mm;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;color:#9aa8b2}
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+.ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
 .sheet.al-r .info div{justify-content:flex-start;text-align:right}
 .sheet.al-r .sec p,.sheet.al-r table.imp td{text-align:right}
 .sheet.al-r .ev div{justify-content:flex-start}
@@ -92,6 +93,7 @@ body{background:#fff}
 .nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 .sheet.sq .info div,.sheet.sq .sec,.sheet.sq .bar,.sheet.sq .ev div{border-radius:0}
 </style>
+<script src="vendor/prof.js?v=1"></script>
 </head>
 <body>
 <header class="top"><a href="index.html" style="color:var(--accent);text-decoration:none;font-size:.9rem">← الصفحة الرئيسية</a><h1>ملف الإنجاز</h1><p>أضف شواهدك وصورها تحت معايير الأداء الوظيفي، فيُرتّب الملف ويُبنى الفهرس تلقائيًا، ثم احفظه بصيغة PDF أو Word.</p><p style="font-size:.8rem">هذا الموقع مستقل وغير تابع لوزارة التعليم.</p></header>
@@ -240,7 +242,7 @@ drawRows();render();
 if(!DEMO)pfLoad(function(o){var c=clean(o);if(c&&(c.rows.length||c.f.subj))apply(c)});
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("msg");m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=4");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
 var blob=await window.muyassirWord($("sheet"),{title:fname()});
 dlBlob(blob,fname()+".docx");m.textContent="تم تجهيز ملف Word. احتفظ بنسخة منه، فالموقع لا يحفظ نسخة من ملفك.";
 }catch(e){m.textContent="تعذّر إنشاء ملف Word. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، أو استخدم حفظ PDF."}
