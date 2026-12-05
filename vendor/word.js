@@ -488,7 +488,7 @@
           } else if (pend) { rows.push(new D.TableRow({ children: [ic(pend, W / 2), ic(d, W / 2)] })); pend = null; }
           else pend = d;
         });
-        if (pend) rows.push(new D.TableRow({ children: [ic(pend, W / 2), cell([empty()], W / 2)] }));
+        if (pend) rows.push(new D.TableRow({ children: /\boddfull\b/.test(cn) ? [ic(pend, W, true)] : [ic(pend, W / 2), cell([empty()], W / 2)] }));
         if (rows.length) add(table(rows, [W / 2, W / 2]), 100);
       } else if (/\btwo-c\b/.test(cn)) {
         var secs = Array.prototype.slice.call(el.children), half = Math.floor(W / 2);
