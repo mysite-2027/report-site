@@ -120,9 +120,9 @@ table.t.v td{height:24px;padding:2px 6px}
 <div id="rows"></div><button type="button" id="addRow" style="margin-top:8px">+ إضافة عنصر</button></fieldset>
 <fieldset><legend>الأهداف وخطوات التنفيذ</legend><p class="hint" style="margin-top:0">النصان الجاهزان مقترحان، يمكنك تعديلهما أو مسحهما. اكتب كل خطوة في سطر مستقل وستُرقَّم تلقائيًا.</p>
 <label>الأهداف</label><textarea id="pos">تهيئة بيئة صفية آمنة ومحفزة تدعم التعلم وتزيد من التفاعل
-تشخيص أنماط التعلم لمراعاة الفروق الفردية لتكييف التدريس وتصميم أنشطة تفاعلية ترفع نواتج التعلم.
-بناء بيئة صفية إيجابية ومحفزة من خلال تأسيس إدارة صفية مرنة وميثاق سلوكي مشترك يدعم الانضباط والتعلم الآمن.
-ترسيخ المسؤولية المشتركة والالتزام الذاتي من خلال إشراك الطلبة في اعتماد بنود الاتفاقية والتوقيع عليها كعهد يعزز الانضباط الصفي.</textarea>
+تشخيص أنماط التعلم لمراعاة الفروق الفردية وتصميم أنشطة تفاعلية.
+بناء بيئة صفية إيجابية ومحفزة بإدارة صفية مرنة وميثاق سلوكي مشترك.
+ترسيخ المسؤولية المشتركة بإشراك الطلبة في اعتماد الاتفاقية الصفية والتوقيع عليها.</textarea>
 <label>خطوات التنفيذ</label><textarea id="rec">ترتيب المقاعد بما يناسب الأنشطة والعمل الجماعي
 جاهزية جهاز العرض أو السبورة التفاعلية قبل بدء الحصة
 تهيئة ركن التعلم وعرض الأعمال
@@ -197,7 +197,7 @@ $("rows").addEventListener("input",function(e){var d=e.target.closest(".row");if
 $("rows").addEventListener("change",function(e){var d=e.target.closest(".row");if(d&&e.target.tagName==="SELECT"){rows[+d.dataset.i][e.target.dataset.k]=e.target.value;render()}});
 $("rows").addEventListener("click",function(e){var i=e.target.dataset.del;if(i!=null){rows.splice(+i,1);drawRows();render()}});
 $("addRow").onclick=function(){rows.push(mk());drawRows();render()};
-$("reset").onclick=function(){lastG=null;rows=ITEMS.map(mk);imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});["visitor","place","subj","cls","lesson"].forEach(function(i){$(i).value=""});$("vdate").value="الأسبوع الأول والثاني";$("pos").value="تهيئة بيئة صفية آمنة ومحفزة تدعم التعلم وتزيد من التفاعل\nتشخيص أنماط التعلم لمراعاة الفروق الفردية لتكييف التدريس وتصميم أنشطة تفاعلية ترفع نواتج التعلم.\nبناء بيئة صفية إيجابية ومحفزة من خلال تأسيس إدارة صفية مرنة وميثاق سلوكي مشترك يدعم الانضباط والتعلم الآمن.\nترسيخ المسؤولية المشتركة والالتزام الذاتي من خلال إشراك الطلبة في اعتماد بنود الاتفاقية والتوقيع عليها كعهد يعزز الانضباط الصفي.";$("rec").value="ترتيب المقاعد بما يناسب الأنشطة والعمل الجماعي\nجاهزية جهاز العرض أو السبورة التفاعلية قبل بدء الحصة\nتهيئة ركن التعلم وعرض الأعمال\nإعلان قوانين الصف ونظام التعزيز وتوزيع الأدوار\nإجراء اختبار لتحديد نمط تعلم كل طالب (بصري، سمعي، كتابي، حركي) وتصنيف النتائج لمراعاة الفروق الفردية.\nصياغة الاتفاقية الصفية لتحديد القواعد المنظمة للحصة وصياغة بنودها بأسلوب إيجابي.\nتوقيع الطلبة على الاتفاقية الصفية كعهد التزام.";drawRows();render()};
+$("reset").onclick=function(){lastG=null;rows=ITEMS.map(mk);imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});["visitor","place","subj","cls","lesson"].forEach(function(i){$(i).value=""});$("vdate").value="الأسبوع الأول والثاني";$("pos").value="تهيئة بيئة صفية آمنة ومحفزة تدعم التعلم وتزيد من التفاعل\nتشخيص أنماط التعلم لمراعاة الفروق الفردية وتصميم أنشطة تفاعلية.\nبناء بيئة صفية إيجابية ومحفزة بإدارة صفية مرنة وميثاق سلوكي مشترك.\nترسيخ المسؤولية المشتركة بإشراك الطلبة في اعتماد الاتفاقية الصفية والتوقيع عليها.";$("rec").value="ترتيب المقاعد بما يناسب الأنشطة والعمل الجماعي\nجاهزية جهاز العرض أو السبورة التفاعلية قبل بدء الحصة\nتهيئة ركن التعلم وعرض الأعمال\nإعلان قوانين الصف ونظام التعزيز وتوزيع الأدوار\nإجراء اختبار لتحديد نمط تعلم كل طالب (بصري، سمعي، كتابي، حركي) وتصنيف النتائج لمراعاة الفروق الفردية.\nصياغة الاتفاقية الصفية لتحديد القواعد المنظمة للحصة وصياغة بنودها بأسلوب إيجابي.\nتوقيع الطلبة على الاتفاقية الصفية كعهد التزام.";drawRows();render()};
 $("logoIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
 $("logoDel").onclick=function(){logo=null;$("logoIn").value="";$("moeMsg").textContent="";try{localStorage.removeItem("rpt_logo")}catch(e){}render()};
 $("stampIn").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,500,"image/png",function(d){stamp=d;sto("rpt_stamp",d);render()})};
