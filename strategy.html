@@ -185,7 +185,7 @@ function render0(){var _f0=$("gender").value==="f";if(lastG!==_f0){lastG=_f0;["s
 var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
 var L=logo,f=$("gender").value==="f",v=function(i){return $(i).value.trim()};
 var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"المستهدفون",ben:f?"المستفيدات":"المستفيدين",role:f?"مديرة المدرسة":"مدير المدرسة",who:f?"المعلمة":"المعلم"};
-var KN={n:"الاستراتيجية",a:"استراتيجية"};
+var KN={n:"الاستراتيجية",a:"استراتيجية",l:"للاستراتيجية"};
 var goals=v("goals").split("\n").map(function(s){return s.trim()}).filter(Boolean);
 var tr=rows.filter(function(r){return r.c||r.n||r.m}).map(function(r){return "<tr><td>"+esc(r.c)+"</td><td>"+esc(r.s)+"</td><td>"+esc(r.n)+"</td><td>"+esc(r.m)+"</td></tr>"}).join("");
 var have=imgs.filter(Boolean),ev=(have.length?have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}):imgs.map(function(d,i){return "<div>الشاهد "+(i+1)+"</div>"})).join("");
@@ -201,7 +201,7 @@ it.forEach(function(x,i){var last=i===it.length-1&&it.length%2===1;h+="<div"+(la
 (v("goal")?PS("الهدف العام",v("goal")):"")+
 (goals.length?LS("الأهداف التفصيلية",v("goals")):"")+
 (v("steps")?LS("خطوات التنفيذ",v("steps")):"")+
-(tr?'<div class="sec"><h3>أداة قياس أثر '+KN.n+':</h3><p style="margin-bottom:6px">تهدف هذه الأداة إلى قياس أثر '+KN.a+' من خلال المعايير المحددة لل'+KN.n.slice(2)+'.</p><table class="imp"><tr><th>المعيار</th><th>حالة التحقق</th><th>ملاحظات</th><th>طريقة قياس الأثر</th></tr>'+tr+"</table></div>":"")+
+(tr?'<div class="sec"><h3>أداة قياس أثر '+KN.n+':</h3><p style="margin-bottom:6px">تهدف هذه الأداة إلى قياس أثر '+KN.a+' من خلال المعايير المحددة '+KN.l+'.</p><table class="imp"><tr><th>المعيار</th><th>حالة التحقق</th><th>ملاحظات</th><th>طريقة قياس الأثر</th></tr>'+tr+"</table></div>":"")+
 (v("impact")?PS("أثر الاستراتيجية على التعلم",v("impact")):"")+(v("chall")?PS("التحديات",v("chall")):"")+(v("recs")?LS("التوصيات",v("recs")):"")+
 (have.length?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+ev+"</div></div>":"")+
 '<div class="sig'+(stampOn?"":" nost")+'"><div><b>'+T.ex+"</b>"+esc(v("teacher")||"")+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+'</div></div>':"")+'<div><b>'+T.role+"</b>"+esc(v("principal")||"")+'</div></div><div class="band"></div>'
