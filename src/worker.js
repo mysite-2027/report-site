@@ -12,7 +12,7 @@ const okEmail = e => e.length <= 120 && /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
 const DV = n => n === 1 ? "جهاز واحد" : n === 2 ? "جهازين" : n + " أجهزة";
 const SESSION_DAYS = 30, DEVICE_WINDOW = 30 * DAY;
 const enc = new TextEncoder();
-const FORM_NAMES = { report: "تقرير تنفيذ برنامج", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", parent: "التواصل مع ولي الأمر", environment: "تهيئة البيئة الصفية", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", portfolio: "ملف الإنجاز" };
+const FORM_NAMES = { report: "تقرير تنفيذ برنامج", strategy: "تقرير تنفيذ استراتيجية", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", parent: "التواصل مع ولي الأمر", environment: "تهيئة البيئة الصفية", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", portfolio: "ملف الإنجاز" };
 const USE_KINDS = ["pdf", "word", "print"];
 const PUB_PAGES = { "/login": "login", "/subscribe": "subscribe", "/faq": "faq", "/terms": "terms", "/demo": "demo" };
 const PUB_NAMES = { login: "صفحة الدخول (الصفحة الأولى)", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية" };
@@ -729,9 +729,10 @@ function demoJs(f) {
 
 
 const DEMO_OPEN = "analysis";
-const DEMO_FORMS_ALL = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
+const DEMO_FORMS_ALL = ["report", "strategy", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
 const COMMON_P = { dept: "إدارة تعليم الأحساء", school: "مدرسة الأمل المتوسطة", principal: "نور فهد" };
 const PREVIEW_DATA = {
+  strategy: { pname: "التعلم التعاوني", executor: "نورة خالد", subj: "الرياضيات", lesson: "المعادلات الخطية", cls: "الثاني المتوسط", sect: "3", place: "الفصل", count: "28", pdate: "الأحد 17-3-1448 هـ", pdur: "حصة واحدة", goal: "رفع مستوى التفاعل والمشاركة الصفية", goals: "أن تعمل الطالبات ضمن مجموعات\nأن تحل الطالبات تمارين المعادلات بشكل تعاوني", dept: "إدارة تعليم حائل", school: "مدرسة الشروق المتوسطة" },
   report: { pname: "أدوات الذكاء الاصطناعي", executor: "نورة خالد", place: "المختبر الرقمي", target: "طالبات الصف الثاني المتوسط", count: "28", pdate: "الأحد 17-3-1448 هـ", goal: "تعريف الطالبات بأدوات الذكاء الاصطناعي وكيفية توظيفها في التعلم بصورة آمنة ومسؤولة", goals: "التعريف بأبرز أدوات الذكاء الاصطناعي التعليمية\nالتدريب على صياغة الأوامر والاستفادة من نتائجها\nتعزيز الاستخدام المسؤول والآمن للأدوات", teacher: "نورة خالد", principal: "نور فهد" },
   remedial: { _rows: [{ n: "علياء محمد", s: "جدول الضرب", r: "تحسن عالٍ" }, { n: "الجازي محمد", s: "الكسور العشرية", r: "تحسن متوسط" }, { n: "أسماء فيصل", s: "حل المعادلات البسيطة", r: "تحسن عالٍ" }, { n: "رغداء نايف", s: "القسمة المطولة", r: "لم يظهر أي تحسن ويحتاج إلى استمرار" }], subj: "الرياضيات", teacher: "نورة خالد", cls: "ثاني متوسط", sect: "2/ب", pdate: "الفصل الأول 1448 هـ" },
   enrichment: { _rows: [{ n: "علياء محمد" }, { n: "الجازي محمد" }, { n: "أسماء فيصل" }, { n: "رغداء نايف" }], subj: "الرياضيات", teacher: "نورة خالد", cls: "ثاني متوسط", sect: "2/ب", pdate: "الفصل الأول 1448 هـ" },
@@ -847,7 +848,7 @@ export default {
         if (pk && !/\.[a-z0-9]+$/i.test(p.replace(/\.html$/, ""))) ctx.waitUntil(trackVisit(req, env, pk).catch(() => {}));
       }
       if (p === "/_demo.js") return new Response(demoJs(DEMO_FORMS_ALL.includes(url.searchParams.get("f") || "") ? url.searchParams.get("f") : ""), { headers: { "content-type": "application/javascript; charset=utf-8", ...NOSTORE } });
-      const DEMO_FORMS = ["report", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
+      const DEMO_FORMS = ["report", "strategy", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
       const dm = p === "/demo" ? "index" : (/^\/demo\/[a-z]+$/.test(p) ? p.slice(6) : null);
       if (dm && (dm === "index" || DEMO_FORMS.includes(dm))) {
         const dr = await env.ASSETS.fetch(new Request(new URL("/" + dm + ".html", url), req));
