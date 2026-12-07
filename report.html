@@ -101,10 +101,11 @@ body{background:#fff}
 <button type="button" class="del" id="logoDel">إزالة الشعار</button>
 <p class="hint">لا يتضمن هذا الموقع أي شعار حكومي. افتح <a href="https://www.moe.gov.sa/assets/logos/moe-logo.png" target="_blank" rel="noopener">رابط الشعار</a> ثم: <b>من الكمبيوتر</b> انقر على الصورة بالزر الأيمن واختر «نسخ الصورة»، وارجع هنا واضغط Ctrl + V. أو <b>من الجوال أو الكمبيوتر</b> اختر «حفظ الصورة» ثم اضغط «Choose File» أعلاه واختر الصورة من جهازك. تأكد أن استخدامك للشعار مسموح في جهتك.</p></fieldset>
 <fieldset><legend>بيانات البرنامج</legend>
-<label>نوع التقرير</label><select id="kind"><option>برنامج</option><option>استراتيجية</option><option>نشاط</option><option>إذاعة مدرسية</option></select><label>اسم البرنامج / الاستراتيجية / النشاط / الإذاعة</label><input id="pname" value="اسم البرنامج: ">
+<label>اسم البرنامج</label><input id="pname" value="اسم البرنامج: ">
 <label>اسم المنفّذة / المنفّذ</label><input id="executor">
 <div class="two"><div><label>مكان التنفيذ</label><input id="place" list="places" placeholder="اختر أو اكتب"><datalist id="places"><option value="الفصل"><option value="معمل الحاسب"><option value="معمل العلوم"><option value="مصادر التعلم"><option value="قاعة الاجتماعات"><option value="مكتب المدير"><option value="الساحة الداخلية"><option value="الساحة الخارجية"><option value="غرفة المعلمين"></datalist></div><div><label>المستهدفات / المستهدفون</label><input id="target"></div></div>
-<div class="two"><div><label>عدد المستفيدات / المستفيدين</label><input id="count" inputmode="numeric"></div><div><label>تاريخ التنفيذ</label><input id="pdate" placeholder="الأحد 17-3-1448 هـ"></div></div></fieldset>
+<div class="two"><div><label>عدد المستفيدات / المستفيدين</label><input id="count" inputmode="numeric"></div><div><label>تاريخ التنفيذ</label><input id="pdate" placeholder="الأحد 17-3-1448 هـ"></div></div>
+<div class="two"><div><label>مدة البرنامج</label><input id="pdur" value="حصة واحدة" placeholder="اتركها فارغة لإخفائها"></div><div><label>الجهات المشاركة (اختياري)</label><input id="partners" placeholder="مثال: وحدة الإرشاد"></div></div></fieldset>
 <fieldset><legend>الأهداف</legend>
 <label>الهدف العام</label><textarea id="goal"></textarea>
 <label>الأهداف التفصيلية (هدف في كل سطر)</label><textarea id="goals"></textarea></fieldset>
@@ -129,7 +130,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var KEEP=["dept","school","gender","teacher","principal","clr","aln","frm"];
 var CLR={n:"#15445a",g:"#07a869",t:"#0da9a6",b:"#3d7eb9",d:"#c1b489",k:"#c2c1c1",v:"#351375",m:"#7258a4",s:"#218caa"};var CLG={g:["#067a4d","#067a4d"],t:["#0a7f7d","#0a7f7d"],b:["#2a5f93","#2a5f93"],d:["#7a6a3a","#7a6a3a"],k:["#5f5f5f","#5f5f5f"],v:["#351375","#351375"],m:["#5a428a","#5a428a"],s:["#176f89","#176f89"]};var CLL={n:["#3d7eb9","#07a869"],v:["#351375","#7258a4"],m:["#7258a4","#3d7eb9"],s:["#218caa","#69cee3"]};var CLBG={d:"#a8975c"};var CLB={d:"#15445a",k:"#15445a"};
-var FIELDS=KEEP.concat(["pname","executor","place","target","count","pdate","goal","goals"]);
+var FIELDS=KEEP.concat(["pname","executor","place","target","count","pdate","pdur","partners","goal","goals"]);
 var rows=[{c:"",s:"تحقق",n:"",m:""}],imgs=[null,null,null,null],logo=null,stamp=null,stampOn=sto("rpt_stampon")!=="0";
 function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function shrink(file,max,type,cb){if(type==="image/png")max*=2;var r=new FileReader(),sv=/svg/i.test(file.type)||/\.svg$/i.test(file.name);
@@ -164,19 +165,18 @@ var c0=(getComputedStyle(sh).getPropertyValue("--g1")||"").trim(),m=/^#?([0-9a-f
 Array.prototype.forEach.call(sh.querySelectorAll(".sec h3"),function(h){var t=(h.textContent||"").replace(/[:：\s]+$/,"").trim(),d=P[t];if(!d)return;var sp=document.createElement("span");sp.className="ico";sp.setAttribute("style","display:inline-block;vertical-align:-.28em;margin-left:.45em;line-height:0");sp.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:'+ic+';stroke:currentColor">'+d+"</svg>";h.insertBefore(sp,h.firstChild)})}
 function fitEv(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
 function render(){render0();icons();decorate();fitEv()}
-function kindSw(){var k=$("kind").value,pf="اسم "+(k==="برنامج"?"البرنامج":k==="نشاط"?"النشاط":k==="إذاعة مدرسية"?"الإذاعة المدرسية":"الاستراتيجية")+": ",m=$("pname").value.match(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?: ?/);if(m)$("pname").value=pf+$("pname").value.slice(m[0].length)}
 function render0(){var _f=$("gender").value==="f",_po=$("places").options,_pi=$("place");for(var _i=0;_i<_po.length;_i++){var _v=_po[_i].value;if(/^غرفة المعلم/.test(_v))_po[_i].value=_f?"غرفة المعلمات":"غرفة المعلمين";if(/^مكتب المدير/.test(_v))_po[_i].value=_f?"مكتب المديرة":"مكتب المدير"}if(_f){if(_pi.value==="غرفة المعلمين")_pi.value="غرفة المعلمات";if(_pi.value==="مكتب المدير")_pi.value="مكتب المديرة"}else{if(_pi.value==="غرفة المعلمات")_pi.value="غرفة المعلمين";if(_pi.value==="مكتب المديرة")_pi.value="مكتب المدير"}
 var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
 var L=logo,f=$("gender").value==="f",v=function(i){return $(i).value.trim()};
 var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"المستهدفون",ben:f?"المستفيدات":"المستفيدين",role:f?"مديرة المدرسة":"مدير المدرسة",who:f?"المعلمة":"المعلم"};
-var KK=$("kind").value||"برنامج",KN={"برنامج":{n:"البرنامج",a:"برنامج"},"استراتيجية":{n:"الاستراتيجية",a:"استراتيجية"},"نشاط":{n:"النشاط",a:"نشاط"},"إذاعة مدرسية":{n:"الإذاعة المدرسية",a:"إذاعة مدرسية"}}[KK];
+var KK="برنامج",KN={"برنامج":{n:"البرنامج",a:"برنامج"},"استراتيجية":{n:"الاستراتيجية",a:"استراتيجية"},"نشاط":{n:"النشاط",a:"نشاط"},"إذاعة مدرسية":{n:"الإذاعة المدرسية",a:"إذاعة مدرسية"}}[KK];
 var goals=v("goals").split("\n").map(function(s){return s.trim()}).filter(Boolean);
 var tr=rows.filter(function(r){return r.c||r.n||r.m}).map(function(r){return "<tr><td>"+esc(r.c)+"</td><td>"+esc(r.s)+"</td><td>"+esc(r.n)+"</td><td>"+esc(r.m)+"</td></tr>"}).join("");
 var have=imgs.filter(Boolean),ev=(have.length?have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}):imgs.map(function(d,i){return "<div>الشاهد "+(i+1)+"</div>"})).join("");
 $("sheet").innerHTML=
 '<div class="sh-head"><div class="tx">'+esc(v("dept")||"الإدارة العامة للتعليم بمنطقة الرياض")+"<span>"+esc(v("school")||"اسم المدرسة")+'</span></div><div>'+(L?'<img alt="" src="'+L+'">':"")+"</div></div>"+
 '<div class="bar">'+esc(v("pname"))+"</div>"+
-'<div class="info"><div class="w"><b>اسم '+T.ex+':</b>'+esc(v("executor")||"—")+"</div><div><b>مكان التنفيذ:</b>"+esc(v("place")||"—")+"</div><div><b>"+T.ta+':</b>'+esc(v("target")||"—")+"</div><div><b>عدد "+T.ben+":</b>"+esc(v("count")||"—")+"</div><div><b>تاريخ التنفيذ:</b>"+esc(v("pdate")||"—")+"</div></div>"+
+'<div class="info"><div class="w"><b>اسم '+T.ex+':</b>'+esc(v("executor")||"—")+"</div><div><b>مكان التنفيذ:</b>"+esc(v("place")||"—")+"</div><div><b>"+T.ta+':</b>'+esc(v("target")||"—")+"</div><div><b>عدد "+T.ben+":</b>"+esc(v("count")||"—")+"</div><div><b>تاريخ التنفيذ:</b>"+esc(v("pdate")||"—")+"</div>"+(function(){var d=v("pdur"),pa=v("partners"),c=(d&&pa)?"":' class="w"';return (d?"<div"+c+"><b>مدة البرنامج:</b>"+esc(d)+"</div>":"")+(pa?"<div"+c+"><b>الجهات المشاركة:</b>"+esc(pa)+"</div>":"")})()+"</div>"+
 '<div class="sec"><h3>الهدف العام</h3><p>'+esc(v("goal")||"—")+"</p></div>"+
 '<div class="sec"><h3>الأهداف التفصيلية</h3>'+(goals.length?goals.map(function(g,i){return '<div class="g"><b>'+(i+1)+'-</b><span>'+esc(g)+"</span></div>"}).join(""):"<p>—</p>")+"</div>"+
 (tr?'<div class="sec"><h3>أداة قياس أثر '+KN.n+':</h3><p style="margin-bottom:6px">تهدف هذه الأداة إلى قياس أثر '+KN.a+' من خلال المعايير المحددة لل'+KN.n.slice(2)+'.</p><table class="imp"><tr><th>المعيار</th><th>حالة التحقق</th><th>ملاحظات</th><th>طريقة قياس الأثر</th></tr>'+tr+"</table></div>":"")+
@@ -191,7 +191,6 @@ $("decSel").onchange=function(){DEC.s=+this.value|0;decSave();render()};decUi();
 $("rows").addEventListener("input",function(e){var d=e.target.closest(".row");if(d&&e.target.dataset.k){rows[+d.dataset.i][e.target.dataset.k]=e.target.value;render()}});
 $("rows").addEventListener("click",function(e){var i=e.target.dataset.del;if(i!=null){rows.splice(+i,1);drawRows();render()}});
 $("addRow").onclick=function(){rows.push({c:"",s:"تحقق",n:"",m:""});drawRows()};
-$("kind").addEventListener("input",function(){kindSw();render()});
 FIELDS.forEach(function(i){$(i).addEventListener("input",function(){if(KEEP.indexOf(i)>-1){var o={};KEEP.forEach(function(k){o[k]=$(k).value});sto("rpt_settings",JSON.stringify(o))}render()})});
 $("logo").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,400,"image/png",function(d){logo=d;sto("rpt_logo",d);render()})};
 document.addEventListener("paste",function(e){var cd=e.clipboardData;if(!cd)return;if(e.defaultPrevented)return;var ae=e.target&&e.target.tagName?e.target:document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=="file")return;var m=$("moeMsg"),
@@ -253,7 +252,7 @@ m.textContent="تم تجهيز الملف.";
 }catch(e){m.textContent=(e&&e.code==="declined")?"أُلغي الحفظ.":"تعذّر إنشاء الملف تلقائيًا، فاستخدم زر الطباعة ثم اختر «حفظ بصيغة PDF».";}
 finally{b.disabled=false;b.textContent=old}
 };
-$("reset").onclick=function(){["pname","executor","place","target","count","pdate","goal","goals"].forEach(function(i){$(i).value=""});$("kind").value="برنامج";$("pname").value="اسم البرنامج: ";rows=[{c:"",s:"تحقق",n:"",m:""}];imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});drawRows();render()};
+$("reset").onclick=function(){["pname","executor","place","target","count","pdate","pdur","partners","goal","goals"].forEach(function(i){$(i).value=""});$("pdur").value="حصة واحدة";$("pname").value="اسم البرنامج: ";rows=[{c:"",s:"تحقق",n:"",m:""}];imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});drawRows();render()};
 $("stamp").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,500,"image/png",function(d){stamp=d;sto("rpt_stamp",d);render()})};
 $("stampOn").checked=stampOn;$("stampOn").onchange=function(){stampOn=this.checked;sto("rpt_stampon",stampOn?"1":"0");render()};$("stampDel").onclick=function(){stamp=null;$("stamp").value="";try{localStorage.removeItem("rpt_stamp")}catch(e){}render()};
 try{var s=JSON.parse(sto("rpt_settings")||"{}");KEEP.forEach(function(k){if(s[k])$(k).value=s[k]});logo=sto("rpt_logo")||null;stamp=sto("rpt_stamp")||null}catch(e){}
