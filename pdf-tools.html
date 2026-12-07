@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات PDF | مُيَسِّر التقارير المدرسية</title>
+<meta name="description" content="ادمج ملفات PDF أو قسّم ملف PDF، مباشرة في متصفحك دون رفع ملفاتك إلى أي خادم.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--accent:#17445a;--onaccent:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--accent:#5fa8d3;--onaccent:#0b141a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.top{padding:20px 16px 8px;max-width:1280px;margin:auto}
+.top a{color:var(--accent);text-decoration:none;font-size:.9rem}
+.top h1{margin:4px 0 0;font-size:1.5rem;color:var(--accent)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.app{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:12px 16px 32px;max-width:1280px;margin:auto;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+fieldset{border:0;border-bottom:1px dashed var(--border);margin:0 0 12px;padding:0 0 12px}
+legend{font-weight:700;color:var(--accent);padding:0;margin-bottom:6px}
+label{display:block;font-size:.88rem;color:var(--muted);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:8px;background:var(--bg)}
+.ck{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text);font-size:.92rem}
+.ck input{width:auto}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 12px}
+button.main{background:var(--accent);color:var(--onaccent);width:100%;padding:11px;font-weight:700;margin-top:6px}
+button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin-top:6px;font-size:.85rem}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.hint a{color:var(--accent);font-weight:700}
+.app{display:block;max-width:760px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:120px}
+.tabs button.on{background:var(--accent);color:var(--onaccent)}
+.pane{display:none}.pane.on{display:block}
+.fl{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px;background:var(--bg)}
+.fl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl button{padding:2px 9px}
+.msg{margin-top:8px;font-size:.9rem;color:var(--muted)}
+.msg.err{color:#c0392b}
+.rd{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.92rem}.rd input{width:auto}
+</style>
+<script src="vendor/pdf-lib.min.js?v=1"></script>
+<script src="vendor/jszip.min.js?v=1"></script>
+</head>
+<body>
+<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>أدوات PDF</h1><p>دمج ملفات PDF وتقسيمها. تتم المعالجة داخل متصفحك، ولا تُرفع ملفاتك إلى أي مكان.</p></header>
+<main class="app"><div class="panel">
+<div class="tabs"><button type="button" class="on" data-t="m">دمج ملفات PDF</button><button type="button" data-t="s">تقسيم ملف PDF</button></div>
+
+<section class="pane on" id="p-m">
+<label>اختر الملفات بالترتيب الذي تريده (يمكنك إضافة ملفات على دفعات)</label>
+<input type="file" id="mIn" accept="application/pdf,.pdf" multiple>
+<div id="mList"></div>
+<button class="main" id="mGo" type="button">دمج وتحميل</button>
+<div class="msg" id="mMsg"></div>
+</section>
+
+<section class="pane" id="p-s">
+<label>اختر ملف PDF</label>
+<input type="file" id="sIn" accept="application/pdf,.pdf">
+<div class="msg" id="sInfo"></div>
+<label>الصفحات (مثال: 1-3, 5, 8-10)</label>
+<input id="sR" placeholder="1-3, 5, 8-10" dir="ltr" style="text-align:left">
+<div class="rd"><input type="radio" name="sm" id="sm1" value="one" checked><label for="sm1" style="margin:0">استخراج هذه الصفحات في ملف واحد</label></div>
+<div class="rd"><input type="radio" name="sm" id="sm2" value="ranges"><label for="sm2" style="margin:0">كل مدى (مفصول بفاصلة) في ملف مستقل، داخل ملف zip</label></div>
+<div class="rd"><input type="radio" name="sm" id="sm3" value="each"><label for="sm3" style="margin:0">كل صفحة في ملف مستقل، داخل ملف zip (يتجاهل خانة الصفحات)</label></div>
+<button class="main" id="sGo" type="button">تقسيم وتحميل</button>
+<div class="msg" id="sMsg"></div>
+</section>
+
+</div></main>
+<script>
+var $=function(i){return document.getElementById(i)};
+function msg(id,t,err){var e=$(id);e.textContent=t||"";e.className="msg"+(err?" err":"")}
+function dl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function rd(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(f)})}
+function base(n){return String(n||"ملف").replace(/\.pdf$/i,"")}
+Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.className=x===b?"on":""});Array.prototype.forEach.call(document.querySelectorAll(".pane"),function(p){p.className="pane"+(p.id==="p-"+b.dataset.t?" on":"")})}});
+
+/* دمج */
+var mf=[];
+function mDraw(){$("mList").innerHTML=mf.map(function(f,i){return '<div class="fl"><b>'+(i+1)+'</b><span>'+f.name.replace(/</g,"&lt;")+'</span><button type="button" data-u="'+i+'">▲</button><button type="button" data-d="'+i+'">▼</button><button type="button" data-x="'+i+'">✕</button></div>'}).join("")}
+$("mIn").onchange=function(){Array.prototype.forEach.call(this.files,function(f){mf.push(f)});this.value="";mDraw();msg("mMsg","")};
+$("mList").onclick=function(e){var t=e.target,i;if(t.dataset.u!=null){i=+t.dataset.u;if(i>0){var a=mf[i];mf[i]=mf[i-1];mf[i-1]=a}}else if(t.dataset.d!=null){i=+t.dataset.d;if(i<mf.length-1){var b=mf[i];mf[i]=mf[i+1];mf[i+1]=b}}else if(t.dataset.x!=null){mf.splice(+t.dataset.x,1)}else return;mDraw()};
+$("mGo").onclick=async function(){if(mf.length<2){msg("mMsg","اختر ملفين على الأقل.",1);return}
+var b=$("mGo");b.disabled=true;msg("mMsg","جارٍ الدمج…");
+try{var P=PDFLib.PDFDocument,out=await P.create();
+for(var i=0;i<mf.length;i++){var src=await P.load(await rd(mf[i]),{ignoreEncryption:true}),pg=await out.copyPages(src,src.getPageIndices());pg.forEach(function(p){out.addPage(p)})}
+var u=await out.save();dl(new Blob([u],{type:"application/pdf"}),"ملف-مدمج.pdf");msg("mMsg","تم الدمج: "+out.getPageCount()+" صفحة.")}
+catch(e){msg("mMsg","تعذّر دمج أحد الملفات. قد يكون محميًا بكلمة مرور أو تالفًا.",1)}finally{b.disabled=false}};
+
+/* تقسيم */
+var sBuf=null,sName="",sN=0;
+$("sIn").onchange=async function(){var f=this.files[0];sBuf=null;msg("sInfo","");if(!f)return;
+try{sBuf=await rd(f);sName=base(f.name);var d=await PDFLib.PDFDocument.load(sBuf,{ignoreEncryption:true});sN=d.getPageCount();msg("sInfo","عدد الصفحات: "+sN)}catch(e){sBuf=null;msg("sInfo","تعذّر قراءة الملف.",1)}};
+function parseR(t,n){var out=[],parts=String(t||"").replace(/[،؛;]/g,",").split(",").map(function(x){return x.trim()}).filter(Boolean);
+for(var i=0;i<parts.length;i++){var m=parts[i].match(/^(\d+)\s*(?:-|–|—|إلى)?\s*(\d+)?$/);if(!m)return null;var a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a||b>n)return null;var r=[];for(var k=a;k<=b;k++)r.push(k-1);out.push(r)}
+return out}
+$("sGo").onclick=async function(){if(!sBuf){msg("sMsg","اختر ملف PDF أولًا.",1);return}
+var mode=document.querySelector('input[name=sm]:checked').value,groups;
+if(mode==="each"){groups=[];for(var i=0;i<sN;i++)groups.push([i])}else{groups=parseR($("sR").value,sN);if(!groups||!groups.length){msg("sMsg","اكتب الصفحات بصيغة صحيحة ضمن 1 إلى "+sN+"، مثل: 1-3, 5",1);return}}
+var b=$("sGo");b.disabled=true;msg("sMsg","جارٍ التقسيم…");
+try{var P=PDFLib.PDFDocument,src=await P.load(sBuf,{ignoreEncryption:true});
+var mk=async function(idx){var o=await P.create(),pg=await o.copyPages(src,idx);pg.forEach(function(p){o.addPage(p)});return o.save()};
+if(mode==="one"){var all=[].concat.apply([],groups);dl(new Blob([await mk(all)],{type:"application/pdf"}),sName+"-صفحات.pdf");msg("sMsg","تم استخراج "+all.length+" صفحة.")}
+else{var z=new JSZip();for(var g=0;g<groups.length;g++){var r=groups[g],nm=mode==="each"?"صفحة-"+(r[0]+1):(r.length>1?"صفحات-"+(r[0]+1)+"-"+(r[r.length-1]+1):"صفحة-"+(r[0]+1));z.file(sName+"-"+nm+".pdf",await mk(r))}
+dl(await z.generateAsync({type:"blob"}),sName+"-مقسّم.zip");msg("sMsg","تم إنشاء "+groups.length+" ملف داخل zip.")}}
+catch(e){msg("sMsg","تعذّر التقسيم.",1)}finally{b.disabled=false}};
+
+</script>
+</body>
+</html>
