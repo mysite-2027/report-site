@@ -435,7 +435,7 @@
     var PB = function () { return new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0, line: 20, lineRule: D.LineRuleType.EXACT }, children: [] }); };
 
     /* ===== بناء الصفحة ===== */
-    var ch = [], footer = null, first = true, sigTable = null, bandKids = null;
+    var ch = [], footer = null, first = true, sigTable = null, bandKids = null, sigCells = null, sigCols = null;
     var hdrArr = [], hFirst = true, curRep = false;
     var add = function (x, g) {
       if (curRep) { if (!hFirst) hdrArr.push(gap(Math.min(g || 100, 70))); hdrArr.push(x); hFirst = false; return; }
@@ -523,6 +523,7 @@
           }
           return cell(k, cw);
         });
+        sigCells = sc; sigCols = cols.map(function () { return cw; });
         sigTable = table([new D.TableRow({ cantSplit: true, children: sc })], cols.map(function () { return cw; }));
       } else if (/\bband\b/.test(cn)) {
         bandKids = [
@@ -532,7 +533,10 @@
       }
     }
     var multiPg = evBreak > 0 || !!opt.evBig || sheet.offsetHeight > 1135, sigFoot = !!opt.sigAll || !multiPg;
-    if (sigTable && !sigFoot) { ch.push(gap(200)); ch.push(sigTable); }
+    if (sigTable && !sigFoot) {
+      sigTable = table([new D.TableRow({ cantSplit: true, children: sigCells })], sigCols, { float: { horizontalAnchor: D.TableAnchorType.MARGIN, relativeHorizontalPosition: D.RelativeHorizontalPosition.CENTER, verticalAnchor: D.TableAnchorType.PAGE, absoluteVerticalPosition: LAND ? 9450 : 14450, overlap: D.OverlapType.NEVER, topFromText: 200, bottomFromText: 0 } });
+      ch.push(sigTable);
+    }
     ch.push(empty());
     if (bandKids) footer = mkFooter((sigTable && sigFoot ? [sigTable, gap(80)] : []).concat(bandKids));
     else if (sigTable && sigFoot) footer = mkFooter([sigTable, empty()]);
