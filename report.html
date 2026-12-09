@@ -117,7 +117,7 @@ body{background:#fff}
 <p class="hint">تبقى الصور في جهازك فقط ولا تُرفع إلى أي خادم.</p></fieldset>
 <fieldset><legend>التوقيعات</legend>
 <label>اسم المنفّذة/المنفّذ</label><input id="teacher"><label>اسم مديرة/مدير المدرسة</label><input id="principal">
-<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="stampOn" style="width:auto;margin:0"> إظهار خانة الختم في التقرير</label><label>صورة الختم (اختياري)</label><input type="file" id="stamp" accept="image/*"><button type="button" class="del" id="stampDel">إزالة الختم</button>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="stampOn" style="width:auto;margin:0"> إظهار خانة الختم في التقرير</label><label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="sigAll" style="width:auto;margin:0"> وضع الأسماء (التذييل) أسفل كل صفحة عند تعدد الصفحات</label><label>صورة الختم (اختياري)</label><input type="file" id="stamp" accept="image/*"><button type="button" class="del" id="stampDel">إزالة الختم</button>
 <p class="hint">تُحفظ في متصفحك فتظهر في كل تقرير، وتبقى على جهازك فقط.</p></fieldset>
 <button class="main" id="pdf" type="button">حفظ PDF</button>
 <button class="del" id="word" type="button" style="width:100%">حفظ Word (قابل للتعديل)</button>
@@ -236,18 +236,18 @@ var cv;try{cv=await html2canvas($("sheet"),{scale:Math.min(3,Math.sqrt(12e6/($("
 var sh=$("sheet");
 var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),pw=210,ph=297,H=Math.round(cv.width*ph/pw),y=0,first=true,imgH=cv.height*pw/cv.width;
 if(imgH<=ph*1.3){var k=imgH>ph?ph/imgH:1;pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",(pw-pw*k)/2,0,pw*k,imgH*k);if(k<.97){var _sh=document.getElementById("sheet"),_K=Array.prototype.filter.call(_sh.children,function(e){return !/\bdec\b/.test(e.className||"")}),_bh=Math.round(_K[_K.length-1].getBoundingClientRect().height*cv.width/_sh.offsetWidth),_bc=document.createElement("canvas");_bc.width=cv.width;_bc.height=_bh;_bc.getContext("2d").drawImage(cv,0,cv.height-_bh,cv.width,_bh,0,0,cv.width,_bh);var _mm=_bh*pw/cv.width;pdf.addImage(_bc.toDataURL("image/jpeg",.95),"JPEG",0,ph-_mm,pw,_mm)}y=cv.height;_one=1}
-var sc=cv.width/sh.offsetWidth,K=Array.prototype.filter.call(sh.children,function(e){return !/\bdec\b/.test(e.className||"")}),R=function(e){return e.getBoundingClientRect()},t0=R(sh).top,nk=K.length,hb=Math.round((R(K[0]).bottom-t0)*sc),bandPx=Math.round(R(K[nk-1]).height*sc),bandY=cv.height-bandPx,SG=K[nk-2],sigTop=Math.round((R(SG).top-t0)*sc),sigPx=Math.round(R(SG).height*sc),gap=Math.round(10*sc),cEnd=sigTop,bs=[],br=[],extra=false;
+var sc=cv.width/sh.offsetWidth,K=Array.prototype.filter.call(sh.children,function(e){return !/\bdec\b/.test(e.className||"")}),R=function(e){return e.getBoundingClientRect()},t0=R(sh).top,nk=K.length,hb=Math.round((R(K[0]).bottom-t0)*sc),bandPx=Math.round(R(K[nk-1]).height*sc),bandY=cv.height-bandPx,SG=K[nk-2],sigTop=Math.round((R(SG).top-t0)*sc),sigPx=Math.round(R(SG).height*sc),gap=Math.round(10*sc),cEnd=sigTop,bs=[],br=[],extra=false,_sa=$("sigAll").checked;
 for(var q=0;q<nk-2;q++)bs.push((R(K[q]).bottom-t0)*sc);
 Array.prototype.forEach.call(sh.querySelectorAll("tr"),function(e){br.push((R(e).bottom-t0)*sc)});
 var mkPage=function(){var c=document.createElement("canvas");c.width=cv.width;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,H);return{c:c,x:x}};
 var addSig=function(P){P.x.drawImage(cv,0,sigTop,cv.width,sigPx,0,H-bandPx-gap-sigPx,cv.width,sigPx)};
 var addBand=function(P){P.x.drawImage(cv,0,bandY,cv.width,bandPx,0,H-bandPx,cv.width,bandPx)};
 var push=function(P){if(!first)pdf.addPage();pdf.addImage(P.c.toDataURL("image/jpeg",.95),"JPEG",0,0,pw,ph);first=false};
-while(!_one&&y<cEnd-5){var cap=(first?H:H-hb)-bandPx,end=Math.min(y+cap,cEnd);
+while(!_one&&y<cEnd-5){var cap=(first?H:H-hb)-bandPx-(_sa?sigPx+gap:0),end=Math.min(y+cap,cEnd);
 if(end<cEnd){var pick=function(arr,lo){var c=arr.filter(function(z){return z>lo&&z<=end+1});return c.length?Math.max.apply(null,c):null};var e1=pick(bs,y+cap*.7)||pick(br,y+cap*.4)||pick(bs,y+cap*.4);if(e1)end=Math.min(cEnd,Math.round(e1))}
 var P=mkPage(),oy=0;if(!first){P.x.drawImage(cv,0,0,cv.width,hb,0,0,cv.width,hb);oy=hb}
 P.x.drawImage(cv,0,y,cv.width,end-y,0,oy,cv.width,end-y);
-if(end>=cEnd){if(H-bandPx-gap-sigPx-(oy+end-y)>=gap)addSig(P);else extra=true}
+if(_sa)addSig(P);else if(end>=cEnd){if(H-bandPx-gap-sigPx-(oy+end-y)>=gap)addSig(P);else extra=true}
 addBand(P);push(P);y=end}
 if(extra){var P2=mkPage();if(!first)P2.x.drawImage(cv,0,0,cv.width,hb,0,0,cv.width,hb);addSig(P2);addBand(P2);push(P2)}
 var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
