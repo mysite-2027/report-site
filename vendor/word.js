@@ -435,7 +435,7 @@
     var PB = function () { return new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0, line: 20, lineRule: D.LineRuleType.EXACT }, children: [] }); };
 
     /* ===== بناء الصفحة ===== */
-    var ch = [], footer = null, first = true, sigTable = null;
+    var ch = [], footer = null, first = true, sigTable = null, bandKids = null;
     var hdrArr = [], hFirst = true, curRep = false;
     var add = function (x, g) {
       if (curRep) { if (!hFirst) hdrArr.push(gap(Math.min(g || 100, 70))); hdrArr.push(x); hFirst = false; return; }
@@ -525,14 +525,17 @@
         });
         sigTable = table([new D.TableRow({ cantSplit: true, children: sc })], cols.map(function () { return cw; }));
       } else if (/\bband\b/.test(cn)) {
-        footer = mkFooter((sigTable ? [sigTable, gap(80)] : []).concat([
+        bandKids = [
           table([new D.TableRow({ height: { value: 260, rule: D.HeightRule.EXACT }, children: [cell([empty()], W, { shading: fill(CL), margins: { top: 0, bottom: 0, left: 0, right: 0 } })] })], [W]),
           new D.Paragraph({ spacing: { after: 0, line: 20, lineRule: D.LineRuleType.EXACT }, children: [] })
-        ]));
+        ];
       }
     }
+    var multiPg = evBreak > 0 || !!opt.evBig || sheet.offsetHeight > 1135, sigFoot = !!opt.sigAll || !multiPg;
+    if (sigTable && !sigFoot) { ch.push(gap(200)); ch.push(sigTable); }
     ch.push(empty());
-    if (!footer && sigTable) footer = mkFooter([sigTable, empty()]);
+    if (bandKids) footer = mkFooter((sigTable && sigFoot ? [sigTable, gap(80)] : []).concat(bandKids));
+    else if (sigTable && sigFoot) footer = mkFooter([sigTable, empty()]);
 
     var decoBody = null;
     if (evBreak > 0 && !DECO) ch.splice(evBreak, 0, PB());
