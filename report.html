@@ -216,9 +216,9 @@ var hide=function(l,h){l.forEach(function(e){e.style.display=h?"none":""})};
 var shot=async function(){return await html2canvas(sh,{scale:Math.min(3,Math.sqrt(12e6/(sh.offsetWidth*sh.offsetHeight))),backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){d.getElementById("sheet").style.boxShadow="none"}})};
 var A,B;
 try{
-if(ev)hide([ev],true);decorate();A=await shot();if(ev)hide([ev],false);
+var _sg=sh.querySelector(".sig,.sig3,.sig4");if(ev)hide([ev],true);decorate();if(_sg&&!$("sigAll").checked)_sg.style.visibility="hidden";A=await shot();if(_sg)_sg.style.visibility="";if(ev)hide([ev],false);
 hide(body,true);sh.classList.add("evbig");decorate();B=await shot();
-}finally{hide(body,false);if(ev)hide([ev],false);sh.classList.remove("evbig");decorate()}
+}finally{if(_sg)_sg.style.visibility="";hide(body,false);if(ev)hide([ev],false);sh.classList.remove("evbig");decorate()}
 var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true});
 [A,B].forEach(function(cv,i){if(i)pdf.addPage();var h=cv.height*210/cv.width,k=h>297?297/h:1;pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",(210-210*k)/2,0,210*k,h*k)});
 var nm=($("pname").value.replace(/^اسم (البرنامج|الاستراتيجية|النشاط|الإذاعة المدرسية)(\/النشاط)?:/,"").trim()||"تقرير-برنامج").replace(/[\\/:*?"<>|]/g,"-");
