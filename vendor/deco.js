@@ -89,7 +89,7 @@
       var sh = $("sheet"), dc = {};
       Array.prototype.forEach.call(sh.querySelectorAll(".dec"), function (e) { var u = e.getAttribute("data-t"); if (u) dc[e.getAttribute("data-s")] = u; e.remove(); });
       o = o || {};
-      o.evH = S.evm === "1" ? 340 : 130; o.evBig = S.evm === "1";
+      o.evH = S.evm === "1" ? 340 : 130; o.evBig = S.evm === "1"; if ($("sigAll")) o.sigAll = $("sigAll").checked;
       o.deco = (dc.r || dc.l) ? dc : null;
       return o;
     },
@@ -103,9 +103,9 @@
       var shot = async function () { return await html2canvas(sh, { scale: Math.min(3, Math.sqrt(12e6 / (sh.offsetWidth * sh.offsetHeight))), backgroundColor: "#ffffff", useCORS: true, windowWidth: 1200, scrollX: 0, scrollY: -window.scrollY, onclone: function (d) { d.getElementById("sheet").style.boxShadow = "none"; } }); };
       var A, B;
       try {
-        if (ev) hide([ev], true); decorate(); A = await shot(); if (ev) hide([ev], false);
+        var sg = $("sigAll") ? sh.querySelector(".sig,.sig3,.sig4") : null; if (ev) hide([ev], true); decorate(); if (sg && !$("sigAll").checked) sg.style.visibility = "hidden"; A = await shot(); if (sg) sg.style.visibility = ""; if (ev) hide([ev], false);
         if (ev) { hide(body, true); sh.classList.add("evbig"); decorate(); B = await shot(); }
-      } finally { hide(body, false); if (ev) hide([ev], false); sh.classList.remove("evbig"); decorate(); }
+      } finally { if (sg) sg.style.visibility = ""; hide(body, false); if (ev) hide([ev], false); sh.classList.remove("evbig"); decorate(); }
       var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
       [A, B].filter(Boolean).forEach(function (cv, i) { if (i) pdf.addPage(); var h = cv.height * 210 / cv.width, k = h > 297 ? 297 / h : 1; pdf.addImage(cv.toDataURL("image/jpeg", .95), "JPEG", (210 - 210 * k) / 2, 0, 210 * k, h * k); });
       var blob = pdf.output("blob"), nm = o.nm || "تقرير";
@@ -118,14 +118,16 @@
       var st = document.createElement("style"); st.textContent = ".sheet.evbig .ev div{height:80mm}"; document.head.appendChild(st);
       var anc = document.querySelector('.panel .hint[style*="rgba(44,125,181"]') || null, host = document.createElement("div");
       host.innerHTML = '<div class="two"><div><label>الزخرفة الجانبية</label><select id="decSel"><option value="0">بدون زخرفة</option><option value="1">١ — غصن ورد متعرّج</option><option value="2">٢ — غصن ناعم</option><option value="3">٣ — زهور متناثرة</option></select></div><div><label>أيقونات العناوين</label><select id="icoSel"><option value="0">بدون أيقونات</option><option value="1">إظهار الأيقونات</option></select></div></div>' +
-        (o.ev ? '<div class="two"><div><label>حجم الشواهد (PDF وWord)</label><select id="evSel"><option value="0">مضغوطة (في نفس الصفحة)</option><option value="1">كبيرة (الشواهد في صفحة مستقلة)</option></select></div></div>' : "");
+        (o.ev ? '<div class="two"><div><label>حجم الشواهد (PDF وWord)</label><select id="evSel"><option value="0">مضغوطة (في نفس الصفحة)</option><option value="1">كبيرة (الشواهد في صفحة مستقلة)</option></select></div></div>' : "") +
+        (o.sigAll ? '<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer"><input type="checkbox" id="sigAll" style="width:auto;margin:0"> وضع الأسماء (التذييل) أسفل كل صفحة عند تعدد الصفحات</label>' : "") +
+        (o.hint ? '<p id="evHint" class="hint" style="display:none;color:#c0392b;font-weight:700">الشواهد صغيرة في هذه الصفحة لأن محتوى النموذج كثير. اختر «كبيرة (الشواهد في صفحة مستقلة)» لتظهر واضحة، أو اختصر النصوص.</p>' : "");
       var par = anc ? anc.parentNode : (document.querySelector(".panel fieldset") || document.querySelector(".panel") || document.body);
       while (host.firstChild) { if (anc) par.insertBefore(host.firstChild, anc); else par.appendChild(host.firstChild); }
       $("decSel").value = String(S.dec); $("icoSel").value = S.ico ? "1" : "0"; if ($("evSel")) $("evSel").value = S.evm;
       var again = function () { if (typeof window.render === "function") window.render(); else apply(); };
       $("decSel").onchange = function () { S.dec = +this.value | 0; sto("rpt_dec", JSON.stringify({ s: S.dec })); again(); };
       $("icoSel").onchange = function () { S.ico = this.value === "1"; sto("rpt_ico", JSON.stringify({ on: S.ico })); again(); };
-      if ($("evSel")) $("evSel").onchange = function () { S.evm = this.value === "1" ? "1" : "0"; sto("rpt_evm", S.evm); };
+      if ($("evSel")) $("evSel").onchange = function () { S.evm = this.value === "1" ? "1" : "0"; sto("rpt_evm", S.evm); if (typeof window.fitEv === "function") window.fitEv(); };
       var r0 = window.render;
       if (typeof r0 === "function") window.render = function () { var x = r0.apply(this, arguments); apply(); return x; };
     }
