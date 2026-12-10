@@ -53,6 +53,24 @@ footer{margin:36px 0 24px;padding-top:16px;border-top:3px solid transparent;bord
 footer a{color:inherit}
 @media(max-width:520px){.tabs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sug{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.sug.sel{border-color:var(--navy);background:var(--bg)}
+.sug input[type=radio]{margin-top:6px}
+.sug b{display:block}.sug small{color:var(--muted);display:block}
+.sug .res{color:var(--green);font-weight:700;font-size:.88rem}
+.tag{display:inline-block;background:var(--lg);color:#fff;border-radius:99px;padding:0 9px;font-size:.75rem;margin-inline-start:6px}
+.sug input[type=number]{width:70px;font:inherit;padding:2px 6px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.tc{border:2px solid var(--border);border-radius:12px;padding:6px;text-align:center;background:var(--bg)}
+.tc.del{opacity:.35;border-color:#c0392b}
+.tc canvas{max-width:100%;height:auto;display:block;margin:0 auto 4px;background:#fff;transition:transform .2s}
+.tc .bt{display:flex;gap:4px;justify-content:center}
+.tc button{padding:1px 8px;font-size:.85rem}
+select.sel{font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.ck{display:flex;align-items:center;gap:8px;margin:8px 0}
+.tabs{grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){.tabs{grid-template-columns:1fr 1fr}}
 </style>
 <script src="vendor/pdf-lib.min.js?v=1"></script>
 <script src="vendor/jszip.min.js?v=1"></script>
@@ -62,7 +80,7 @@ footer a{color:inherit}
 <div class="nav"><a class="brand" href="index.html">مُيَسِّر التقارير المدرسية</a><a class="back" href="index.html">← الصفحة الرئيسية</a></div>
 <header class="hero"><h1>أدوات PDF</h1><p>اجمع عدة ملفات في ملف واحد، أو خذ صفحات معينة من ملف. كل شيء يتم على جهازك.</p></header>
 
-<div class="tabs"><button type="button" class="on" data-t="m"><b>دمج ملفات</b><span>اجمع عدة ملفات PDF في ملف واحد</span></button><button type="button" data-t="s"><b>تقسيم ملف</b><span>خذ صفحات معينة من ملف PDF</span></button></div>
+<div class="tabs"><button type="button" class="on" data-t="m"><b>دمج ملفات</b><span>اجمع عدة ملفات في ملف واحد</span></button><button type="button" data-t="s"><b>تقسيم ذكي</b><span>الأداة تحلل الملف وتقترح عليك</span></button><button type="button" data-t="i"><b>صور إلى PDF</b><span>حوّل صور الشواهد إلى ملف PDF</span></button><button type="button" data-t="e"><b>حذف وتدوير الصفحات</b><span>احذف صفحات أو دوّرها</span></button></div>
 
 <div class="panel">
 <section class="pane on" id="p-m">
@@ -76,18 +94,39 @@ footer a{color:inherit}
 </section>
 
 <section class="pane" id="p-s">
-<div class="step"><div class="st"><i>1</i><div><b>اختر الملف</b></div></div>
+<div class="step"><div class="st"><i>1</i><div><b>اختر الملف</b><small>ستقرأ الأداة الملف وتقترح عليك طرق التقسيم المناسبة له</small></div></div>
 <label class="pick"><input type="file" id="sIn" accept="application/pdf,.pdf">＋ اختيار ملف PDF</label>
 <div class="msg" id="sInfo"></div></div>
-<div class="step"><div class="st"><i>2</i><div><b>ماذا تريد أن تفعل؟</b></div></div>
-<label class="opt sel"><input type="radio" name="sm" id="sm1" value="one" checked><div><b>أخذ صفحات معينة في ملف واحد</b><small>مثل: أريد الصفحات 1 إلى 3 والصفحة 5 فقط</small></div></label>
-<label class="opt"><input type="radio" name="sm" id="sm3" value="each"><div><b>فصل كل صفحة في ملف مستقل</b><small>تحصل على ملف مضغوط (zip) فيه كل صفحة وحدها</small></div></label>
-<div id="rBox" style="margin-top:10px"><label for="sR" style="font-weight:700">اكتب أرقام الصفحات</label>
-<input type="text" id="sR" placeholder="مثال: 1-3, 5" dir="ltr" style="text-align:left">
-<div class="chips"><span class="chip" data-v="1-3">1-3 ← من صفحة 1 إلى 3</span><span class="chip" data-v="1, 5">1, 5 ← صفحة 1 وصفحة 5</span><span class="chip" data-v="2-4, 8">2-4, 8 ← من 2 إلى 4 مع صفحة 8</span></div></div></div>
-<div class="step"><div class="st"><i>3</i><div><b>قسّم وحمّل</b></div></div>
+<div class="step" id="sSugBox" style="display:none"><div class="st"><i>2</i><div><b>اختر طريقة التقسيم</b><small>هذه الاقتراحات مبنية على محتوى ملفك</small></div></div>
+<div id="sSug"></div></div>
+<div class="step" id="sGoBox" style="display:none"><div class="st"><i>3</i><div><b>قسّم وحمّل</b></div></div>
 <button class="main" id="sGo" type="button">تقسيم وتحميل</button></div>
 <div class="msg" id="sMsg"></div>
+</section>
+
+<section class="pane" id="p-i">
+<div class="step"><div class="st"><i>1</i><div><b>اختر الصور</b><small>صور الشواهد أو أي صور بصيغة JPG أو PNG</small></div></div>
+<label class="pick"><input type="file" id="iIn" accept="image/*" multiple>＋ اختيار صور</label></div>
+<div class="step"><div class="st"><i>2</i><div><b>رتّبها</b></div></div><div id="iList"></div></div>
+<div class="step"><div class="st"><i>3</i><div><b>اختر الشكل</b></div></div>
+<label style="font-weight:700">عدد الصور في الصفحة الواحدة</label>
+<select id="iPer" class="sel"><option value="1">صورة واحدة كبيرة في كل صفحة</option><option value="2" selected>صورتان في الصفحة</option><option value="4">أربع صور في الصفحة</option></select>
+<label style="font-weight:700;display:block;margin-top:8px">اتجاه الصفحة</label>
+<select id="iOri" class="sel"><option value="p">رأسية</option><option value="l">أفقية</option></select></div>
+<div class="step"><div class="st"><i>4</i><div><b>أنشئ الملف وحمّله</b></div></div>
+<button class="main" id="iGo" type="button">إنشاء PDF وتحميله</button></div>
+<div class="msg" id="iMsg"></div>
+</section>
+
+<section class="pane" id="p-e">
+<div class="step"><div class="st"><i>1</i><div><b>اختر الملف</b></div></div>
+<label class="pick"><input type="file" id="eIn" accept="application/pdf,.pdf">＋ اختيار ملف PDF</label>
+<div class="msg" id="eInfo"></div></div>
+<div class="step" id="eBox" style="display:none"><div class="st"><i>2</i><div><b>اختر ما تريد</b><small>اضغط «حذف» لإزالة الصفحة، و↻ لتدويرها</small></div></div>
+<div class="th" id="eTh"></div></div>
+<div class="step" id="eGoBox" style="display:none"><div class="st"><i>3</i><div><b>احفظ الملف</b></div></div>
+<button class="main" id="eGo" type="button">حفظ وتحميل</button></div>
+<div class="msg" id="eMsg"></div>
 </section>
 <p class="safe">🔒 ملفاتك لا تغادر جهازك: المعالجة تتم داخل المتصفح ولا تُرفع إلى أي مكان.</p>
 </div>
@@ -100,15 +139,17 @@ function msg(id,t,err){var e=$(id);e.textContent=t||"";e.className="msg"+(err?" 
 function dl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
 function rd(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(f)})}
 function base(n){return String(n||"ملف").replace(/\.pdf$/i,"")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.className=x===b?"on":""});Array.prototype.forEach.call(document.querySelectorAll(".pane"),function(p){p.className="pane"+(p.id==="p-"+b.dataset.t?" on":"")})}});
-Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(o){o.onclick=function(){var r=o.querySelector("input");r.checked=true;Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.classList.toggle("sel",x===o)});$("rBox").style.display=r.value==="one"?"block":"none"}});
-Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(c){c.onclick=function(){$("sR").value=c.dataset.v;$("sR").focus()}});
+var PJ=null;function pdfjs(){if(PJ)return PJ;PJ=import("/vendor/pdf.min.js?v=1").then(function(m){m.GlobalWorkerOptions.workerSrc="/vendor/pdf.worker.min.js?v=1";return m});return PJ}
+function ordr(list,draw){return function(e){var t=e.target,i;if(t.dataset.u!=null){i=+t.dataset.u;if(i>0){var a=list[i];list[i]=list[i-1];list[i-1]=a}}else if(t.dataset.d!=null){i=+t.dataset.d;if(i<list.length-1){var b=list[i];list[i]=list[i+1];list[i+1]=b}}else if(t.dataset.x!=null){list.splice(+t.dataset.x,1)}else return;draw()}}
+function fileRows(list){return list.map(function(f,i){return '<div class="fl"><b>'+(i+1)+'</b><span>'+esc(f.name)+'</span><button type="button" data-u="'+i+'">▲</button><button type="button" data-d="'+i+'">▼</button><button type="button" data-x="'+i+'">✕</button></div>'}).join("")}
 
 /* دمج */
 var mf=[];
-function mDraw(){$("mList").innerHTML=mf.map(function(f,i){return '<div class="fl"><b>'+(i+1)+'</b><span>'+f.name.replace(/</g,"&lt;")+'</span><button type="button" data-u="'+i+'">▲</button><button type="button" data-d="'+i+'">▼</button><button type="button" data-x="'+i+'">✕</button></div>'}).join("")}
+function mDraw(){$("mList").innerHTML=fileRows(mf)}
 $("mIn").onchange=function(){Array.prototype.forEach.call(this.files,function(f){mf.push(f)});this.value="";mDraw();msg("mMsg","")};
-$("mList").onclick=function(e){var t=e.target,i;if(t.dataset.u!=null){i=+t.dataset.u;if(i>0){var a=mf[i];mf[i]=mf[i-1];mf[i-1]=a}}else if(t.dataset.d!=null){i=+t.dataset.d;if(i<mf.length-1){var b=mf[i];mf[i]=mf[i+1];mf[i+1]=b}}else if(t.dataset.x!=null){mf.splice(+t.dataset.x,1)}else return;mDraw()};
+$("mList").onclick=ordr(mf,mDraw);
 $("mGo").onclick=async function(){if(mf.length<2){msg("mMsg","اختر ملفين على الأقل.",1);return}
 var b=$("mGo");b.disabled=true;msg("mMsg","جارٍ الدمج…");
 try{var P=PDFLib.PDFDocument,out=await P.create();
@@ -116,24 +157,99 @@ for(var i=0;i<mf.length;i++){var src=await P.load(await rd(mf[i]),{ignoreEncrypt
 var u=await out.save();dl(new Blob([u],{type:"application/pdf"}),"ملف-مدمج.pdf");msg("mMsg","تم الدمج: "+out.getPageCount()+" صفحة.")}
 catch(e){msg("mMsg","تعذّر دمج أحد الملفات. قد يكون محميًا بكلمة مرور أو تالفًا.",1)}finally{b.disabled=false}};
 
-/* تقسيم */
-var sBuf=null,sName="",sN=0;
-$("sIn").onchange=async function(){var f=this.files[0];sBuf=null;msg("sInfo","");if(!f)return;
-try{sBuf=await rd(f);sName=base(f.name);var d=await PDFLib.PDFDocument.load(sBuf,{ignoreEncryption:true});sN=d.getPageCount();msg("sInfo","عدد الصفحات: "+sN)}catch(e){sBuf=null;msg("sInfo","تعذّر قراءة الملف.",1)}};
+/* تقسيم ذكي */
+var sBuf=null,sName="",sN=0,sA=null,sSel=null,sCand=[];
+function norm(t){return String(t||"").replace(/[٠-٩0-9]+/g,"#").replace(/\s+/g," ").trim()}
+async function analyse(buf){
+var lib=await pdfjs(),doc=await lib.getDocument({data:buf.slice(0)}).promise,pages=[],canv=document.createElement("canvas");
+for(var i=1;i<=doc.numPages;i++){
+var pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),w=Math.round(vp.width),h=Math.round(vp.height),tc=await pg.getTextContent(),its=tc.items.filter(function(x){return x.str&&x.str.trim()});
+var rows={};its.forEach(function(x){var y=Math.round(x.transform[5]/4);(rows[y]=rows[y]||[]).push(x)});
+var ys=Object.keys(rows).map(Number).sort(function(a,b){return b-a}),lines=ys.slice(0,3).map(function(y){return norm(rows[y].sort(function(a,b){return b.transform[4]-a.transform[4]}).map(function(x){return x.str}).join(" "))}).filter(function(s){return s.length>=3});
+var txt=its.length,blank=false;
+if(!txt){var v2=pg.getViewport({scale:.15});canv.width=Math.max(1,Math.round(v2.width));canv.height=Math.max(1,Math.round(v2.height));var cx=canv.getContext("2d",{willReadFrequently:true});cx.fillStyle="#fff";cx.fillRect(0,0,canv.width,canv.height);await pg.render({canvasContext:cx,viewport:v2}).promise;var d=cx.getImageData(0,0,canv.width,canv.height).data,nw=0;for(var k=0;k<d.length;k+=4){if(d[k]<235||d[k+1]<235||d[k+2]<235)nw++}blank=nw/(d.length/4)<.002}
+pages.push({w:w,h:h,o:w>h?"l":"p",lines:lines,txt:txt,blank:blank})}
+return {n:doc.numPages,pages:pages}}
+function rg(a,b){var r=[];for(var i=a;i<=b;i++)r.push(i);return r}
+function runs(starts,n){var g=[],cur=[];for(var i=0;i<n;i++){if(starts(i)&&cur.length){g.push(cur);cur=[]}cur.push(i)}if(cur.length)g.push(cur);return g}
+function buildSug(A){var n=A.n,P=A.pages,S=[];
+var blanks=P.map(function(p,i){return p.blank?i:-1}).filter(function(i){return i>=0});
+if(blanks.length&&blanks.length<n){var g=[],cur=[];for(var i=0;i<n;i++){if(P[i].blank){if(cur.length)g.push(cur);cur=[]}else cur.push(i)}if(cur.length)g.push(cur);
+if(g.length>=2)S.push({id:"blank",t:"فصل الملف عند الصفحات الفارغة",d:"وجدت "+blanks.length+" صفحة فارغة تفصل بين أجزاء الملف. تُحذف الصفحات الفارغة من النتيجة.",g:g,tag:"مقترح"})}
+var nb=P.filter(function(p){return !p.blank}).length,cnt={};P.forEach(function(p,i){var seen={};p.lines.slice(0,2).forEach(function(l){if(!seen[l]){seen[l]=1;cnt[l]=cnt[l]||[];cnt[l].push(i)}})});
+var cands=Object.keys(cnt).filter(function(l){var c=cnt[l].length;return c>=2&&c<nb}).sort(function(a,b){return cnt[b].length-cnt[a].length}).slice(0,2);
+cands.forEach(function(l){var st=cnt[l],set={};st.forEach(function(i){set[i]=1});var g=runs(function(i){return set[i]},n);if(g.length>=2)S.push({id:"h"+S.length,t:"كل مستند يبدأ بعبارة «"+l.replace(/#/g,"…")+"»",d:"تكررت هذه العبارة أعلى "+st.length+" صفحات، فيبدو أن الملف مجموعة مستندات متتالية.",g:g,tag:"مقترح"})});
+var sz=runs(function(i){return i>0&&(P[i].w!==P[i-1].w||P[i].h!==P[i-1].h)&&Math.abs(P[i].w-P[i-1].w)+Math.abs(P[i].h-P[i-1].h)>20},n);
+if(sz.length>=2&&sz.length<=30){var anyL=P.some(function(p){return p.o==="l"}),anyP=P.some(function(p){return p.o==="p"});S.push({id:"size",t:anyL&&anyP?"فصل الملف عند تغيّر اتجاه أو حجم الصفحة":"فصل الملف عند تغيّر حجم الصفحة",d:"الصفحات في الملف ليست كلها بحجم واحد.",g:sz})}
+if(n>=2)S.push({id:"each",t:"كل صفحة في ملف مستقل",d:"مناسب لشهادات أو صفحات تُوزَّع كلٌّ على حدة.",g:P.map(function(p,i){return [i]})});
+if(n>=4)S.push({id:"half",t:"تقسيم إلى نصفين",d:"الصفحات 1 إلى "+Math.ceil(n/2)+" ثم "+(Math.ceil(n/2)+1)+" إلى "+n+".",g:[rg(0,Math.ceil(n/2)-1),rg(Math.ceil(n/2),n-1)]});
+if(n>=4){var dv=[];for(var k=2;k<=n/2;k++)if(n%k===0)dv.push(k);var k0=dv.length?dv[0]:2;S.push({id:"every",t:"كل عدد ثابت من الصفحات في ملف",d:"اختر عدد الصفحات في كل ملف."+(dv.length?" الأعداد التي تقسم ملفك بالتساوي: "+dv.join("، ")+".":""),num:k0,g:null})}
+if(n>=3){S.push({id:"first",t:"فصل الصفحة الأولى فقط",d:"مثل الغلاف، والباقي في ملف آخر.",g:[[0],rg(1,n-1)]});S.push({id:"last",t:"فصل الصفحة الأخيرة فقط",d:"مثل صفحة التوقيعات، والباقي في ملف آخر.",g:[rg(0,n-2),[n-1]]})}
+var L=P.map(function(p,i){return p.o==="l"?i:-1}).filter(function(i){return i>=0}),Pp=P.map(function(p,i){return p.o==="p"?i:-1}).filter(function(i){return i>=0});
+if(L.length&&Pp.length){S.push({id:"land",t:"استخراج الصفحات الأفقية فقط",d:L.length+" صفحة أفقية في ملف واحد.",g:[L]});S.push({id:"port",t:"استخراج الصفحات الرأسية فقط",d:Pp.length+" صفحة رأسية في ملف واحد.",g:[Pp]})}
+S.push({id:"custom",t:"اختيار صفحات بنفسي",d:"اكتب أرقام الصفحات، وأحصل عليها في ملف واحد.",custom:1,g:null});
+return S}
 function parseR(t,n){var out=[],parts=String(t||"").replace(/[،؛;]/g,",").split(",").map(function(x){return x.trim()}).filter(Boolean);
-for(var i=0;i<parts.length;i++){var m=parts[i].match(/^(\d+)\s*(?:-|–|—|إلى)?\s*(\d+)?$/);if(!m)return null;var a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a||b>n)return null;var r=[];for(var k=a;k<=b;k++)r.push(k-1);out.push(r)}
+for(var i=0;i<parts.length;i++){var m=parts[i].match(/^(\d+)\s*(?:-|–|—|إلى)?\s*(\d+)?$/);if(!m)return null;var a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a||b>n)return null;for(var k=a;k<=b;k++)out.push(k-1)}
 return out}
-$("sGo").onclick=async function(){if(!sBuf){msg("sMsg","اختر ملف PDF أولًا.",1);return}
-var mode=document.querySelector('input[name=sm]:checked').value,groups;
-if(mode==="each"){groups=[];for(var i=0;i<sN;i++)groups.push([i])}else{groups=parseR($("sR").value,sN);if(!groups||!groups.length){msg("sMsg","اكتب الصفحات بصيغة صحيحة ضمن 1 إلى "+sN+"، مثل: 1-3, 5",1);return}}
+function groupsOf(s){if(s.id==="every"){var K=Math.max(1,Math.min(sN,+($("kNum")&&$("kNum").value)||2));return runs(function(i){return i%K===0},sN)}if(s.custom){var r=parseR($("cR")&&$("cR").value,sN);return r&&r.length?[r]:null}return s.g}
+function drawSug(){var h="";sCand.forEach(function(s,i){var g=null;try{g=groupsOf(s)}catch(e){}
+h+='<label class="sug'+(sSel===i?" sel":"")+'" data-i="'+i+'"><input type="radio" name="sg"'+(sSel===i?" checked":"")+'><div><b>'+esc(s.t)+(s.tag?'<span class="tag">'+s.tag+'</span>':"")+'</b><small>'+esc(s.d)+'</small>'
++(s.id==="every"?'<small>عدد الصفحات في كل ملف: <input type="number" id="kNum" min="1" max="'+sN+'" value="'+(s.num||2)+'"></small>':"")
++(s.custom?'<small><input type="text" id="cR" placeholder="مثال: 1-3, 5" dir="ltr" style="width:100%;margin-top:4px;font:inherit;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)"></small>':"")
++'<span class="res" data-r="'+i+'">'+(g?(g.length>1?"النتيجة: "+g.length+" ملفات (ملف مضغوط zip)":"النتيجة: ملف واحد بـ "+g[0].length+" صفحة"):"")+'</span></div></label>'});
+var keepK=$("kNum")?$("kNum").value:null,keepC=$("cR")?$("cR").value:"";
+$("sSug").innerHTML=h;if(keepK&&$("kNum"))$("kNum").value=keepK;if($("cR"))$("cR").value=keepC;}
+function upRes(){sCand.forEach(function(s,i){var g=null;try{g=groupsOf(s)}catch(e){}var e=document.querySelector('[data-r="'+i+'"]');if(e)e.textContent=g?(g.length>1?"النتيجة: "+g.length+" ملفات (ملف مضغوط zip)":"النتيجة: ملف واحد بـ "+g[0].length+" صفحة"):""})}
+$("sSug").onclick=function(e){var l=e.target.closest(".sug");if(!l)return;var i=+l.dataset.i;if(e.target.tagName==="INPUT"&&e.target.type!=="radio"){upRes();return}if(sSel!==i){sSel=i;Array.prototype.forEach.call(document.querySelectorAll(".sug"),function(x,k){x.classList.toggle("sel",k===i)});upRes()}};
+$("sSug").oninput=function(e){if(e.target.id==="kNum"||e.target.id==="cR"){var l=e.target.closest(".sug");if(l)sSel=+l.dataset.i;Array.prototype.forEach.call(document.querySelectorAll(".sug"),function(x,k){x.classList.toggle("sel",k===sSel);var r=x.querySelector("input[type=radio]");if(r)r.checked=k===sSel});upRes()}};
+$("sIn").onchange=async function(){var f=this.files[0];sBuf=null;sA=null;sSel=null;$("sSugBox").style.display=$("sGoBox").style.display="none";msg("sInfo","");msg("sMsg","");if(!f)return;
+try{sBuf=await rd(f);sName=base(f.name);msg("sInfo","جارٍ قراءة الملف وتحليله…");
+sA=await analyse(sBuf);sN=sA.n;sCand=buildSug(sA);var pr=sA.pages.filter(function(p){return p.txt||p.blank}).length;
+msg("sInfo","عدد الصفحات: "+sN+(sA.pages.some(function(p){return p.txt})?"":" — لا يحتوي الملف نصًا قابلًا للقراءة (ملف ممسوح ضوئيًا)، لذلك تظهر الاقتراحات الأساسية فقط."));
+sSel=0;drawSug();$("sSugBox").style.display=$("sGoBox").style.display="block"}
+catch(e){sBuf=null;msg("sInfo","تعذّر قراءة الملف. قد يكون محميًا بكلمة مرور أو تالفًا.",1)}};
+$("sGo").onclick=async function(){if(!sBuf||sSel==null){msg("sMsg","اختر ملف PDF أولًا.",1);return}
+var s=sCand[sSel],groups=groupsOf(s);if(!groups||!groups.length){msg("sMsg",s.custom?"اكتب الصفحات بصيغة صحيحة ضمن 1 إلى "+sN+"، مثل: 1-3, 5":"تعذّر تحديد الصفحات.",1);return}
 var b=$("sGo");b.disabled=true;msg("sMsg","جارٍ التقسيم…");
 try{var P=PDFLib.PDFDocument,src=await P.load(sBuf,{ignoreEncryption:true});
 var mk=async function(idx){var o=await P.create(),pg=await o.copyPages(src,idx);pg.forEach(function(p){o.addPage(p)});return o.save()};
-if(mode==="one"){var all=[].concat.apply([],groups);dl(new Blob([await mk(all)],{type:"application/pdf"}),sName+"-صفحات.pdf");msg("sMsg","تم استخراج "+all.length+" صفحة.")}
-else{var z=new JSZip();for(var g=0;g<groups.length;g++){var r=groups[g],nm=mode==="each"?"صفحة-"+(r[0]+1):(r.length>1?"صفحات-"+(r[0]+1)+"-"+(r[r.length-1]+1):"صفحة-"+(r[0]+1));z.file(sName+"-"+nm+".pdf",await mk(r))}
-dl(await z.generateAsync({type:"blob"}),sName+"-مقسّم.zip");msg("sMsg","تم إنشاء "+groups.length+" ملف داخل zip.")}}
+if(groups.length===1){dl(new Blob([await mk(groups[0])],{type:"application/pdf"}),sName+"-صفحات.pdf");msg("sMsg","تم استخراج "+groups[0].length+" صفحة.")}
+else{var z=new JSZip();for(var g=0;g<groups.length;g++){var r=groups[g],nm=r.length>1?"صفحات-"+(r[0]+1)+"-"+(r[r.length-1]+1):"صفحة-"+(r[0]+1);z.file((g+1)+"-"+sName+"-"+nm+".pdf",await mk(r))}
+dl(await z.generateAsync({type:"blob"}),sName+"-مقسّم.zip");msg("sMsg","تم إنشاء "+groups.length+" ملفات داخل ملف zip.")}}
 catch(e){msg("sMsg","تعذّر التقسيم.",1)}finally{b.disabled=false}};
 
+/* صور إلى PDF */
+var imf=[];
+function iDraw(){$("iList").innerHTML=fileRows(imf)}
+$("iIn").onchange=function(){Array.prototype.forEach.call(this.files,function(f){imf.push(f)});this.value="";iDraw();msg("iMsg","")};
+$("iList").onclick=ordr(imf,iDraw);
+function toJpg(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var c=document.createElement("canvas"),m=2400,k=Math.min(1,m/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?b.arrayBuffer().then(function(a){ok({b:a,j:1,w:c.width,h:c.height})}):no()},"image/jpeg",.9)};im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+$("iGo").onclick=async function(){if(!imf.length){msg("iMsg","اختر صورة واحدة على الأقل.",1);return}
+var b=$("iGo");b.disabled=true;msg("iMsg","جارٍ إنشاء الملف…");
+try{var doc=await PDFLib.PDFDocument.create(),per=+$("iPer").value,land=$("iOri").value==="l",PW=land?842:595,PH=land?595:842,M=28,cols=per===1?1:(per===2?(land?2:1):2),rows=per/cols,cw=(PW-2*M-(cols-1)*12)/cols,ch=(PH-2*M-(rows-1)*12)/rows,page=null;
+for(var i=0;i<imf.length;i++){var f=imf[i],im=await toJpg(f),emb=await doc.embedJpg(im.b),slot=i%per;if(slot===0)page=doc.addPage([PW,PH]);
+var k=Math.min(cw/emb.width,ch/emb.height),w=emb.width*k,h=emb.height*k,cx=slot%cols,cy=Math.floor(slot/cols),x=M+cx*(cw+12)+(cw-w)/2,y=PH-M-cy*(ch+12)-ch+(ch-h)/2;page.drawImage(emb,{x:x,y:y,width:w,height:h})}
+dl(new Blob([await doc.save()],{type:"application/pdf"}),"صور-شواهد.pdf");msg("iMsg","تم إنشاء ملف من "+doc.getPageCount()+" صفحة.")}
+catch(e){msg("iMsg","تعذّر قراءة إحدى الصور.",1)}finally{b.disabled=false}};
+
+/* حذف وتدوير */
+var eBuf=null,eName="",eSt=[];
+$("eIn").onchange=async function(){var f=this.files[0];eBuf=null;eSt=[];$("eBox").style.display=$("eGoBox").style.display="none";msg("eInfo","");msg("eMsg","");if(!f)return;
+try{eBuf=await rd(f);eName=base(f.name);msg("eInfo","جارٍ تجهيز الصفحات…");var lib=await pdfjs(),doc=await lib.getDocument({data:eBuf.slice(0)}).promise,box=$("eTh");box.innerHTML="";
+if(doc.numPages>120){msg("eInfo","الملف كبير ("+doc.numPages+" صفحة). هذه الأداة مناسبة للملفات حتى 120 صفحة.",1);eBuf=null;return}
+for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i),vp=pg.getViewport({scale:.28}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+var d=document.createElement("div");d.className="tc";d.innerHTML='<div class="bt"></div>';d.insertBefore(c,d.firstChild);var lab=document.createElement("div");lab.textContent="صفحة "+i;lab.style.fontSize=".8rem";d.insertBefore(lab,d.firstChild);
+(function(idx,card,cv){eSt[idx]={del:false,rot:0};var bt=card.querySelector(".bt"),b1=document.createElement("button"),b2=document.createElement("button");b1.type=b2.type="button";b1.textContent="حذف";b2.textContent="↻";
+b1.onclick=function(){eSt[idx].del=!eSt[idx].del;card.classList.toggle("del",eSt[idx].del);b1.textContent=eSt[idx].del?"تراجع":"حذف"};
+b2.onclick=function(){eSt[idx].rot=(eSt[idx].rot+90)%360;cv.style.transform="rotate("+eSt[idx].rot+"deg)"};bt.appendChild(b1);bt.appendChild(b2)})(i-1,d,c);box.appendChild(d)}
+msg("eInfo","عدد الصفحات: "+doc.numPages);$("eBox").style.display=$("eGoBox").style.display="block"}
+catch(e){eBuf=null;msg("eInfo","تعذّر قراءة الملف. قد يكون محميًا بكلمة مرور أو تالفًا.",1)}};
+$("eGo").onclick=async function(){if(!eBuf)return;var keep=[];eSt.forEach(function(s,i){if(!s.del)keep.push(i)});if(!keep.length){msg("eMsg","لا يمكن حذف كل الصفحات.",1);return}
+var b=$("eGo");b.disabled=true;msg("eMsg","جارٍ الحفظ…");
+try{var P=PDFLib.PDFDocument,src=await P.load(eBuf,{ignoreEncryption:true}),o=await P.create(),pgs=await o.copyPages(src,keep);pgs.forEach(function(p,k){var r=eSt[keep[k]].rot;if(r)p.setRotation(PDFLib.degrees(((p.getRotation().angle||0)+r)%360));o.addPage(p)});
+dl(new Blob([await o.save()],{type:"application/pdf"}),eName+"-معدّل.pdf");msg("eMsg","تم الحفظ: "+keep.length+" صفحة.")}
+catch(e){msg("eMsg","تعذّر الحفظ.",1)}finally{b.disabled=false}};
 </script>
 </body>
 </html>
