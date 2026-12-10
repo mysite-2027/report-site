@@ -98,7 +98,7 @@
       o = o || {};
       var sh = $("sheet"), ev = null;
       Array.prototype.forEach.call(sh.querySelectorAll(".sec"), function (s) { if (s.querySelector(".ev")) ev = s; });
-      var body = Array.prototype.filter.call(sh.children, function (k) { return k !== ev && !/\b(dec|sig|sig3|band)\b/.test(k.className || ""); });
+      var body = Array.prototype.filter.call(sh.children, function (k) { return k !== ev && !($("sigAll") ? /\b(dec|sig|sig3|sig4|band)\b/ : /\b(dec|sig|sig3|band)\b/).test(k.className || ""); });
       var hide = function (l, h) { l.forEach(function (e) { e.style.display = h ? "none" : ""; }); };
       var shot = async function () { return await html2canvas(sh, { scale: Math.min(3, Math.sqrt(12e6 / (sh.offsetWidth * sh.offsetHeight))), backgroundColor: "#ffffff", useCORS: true, windowWidth: 1200, scrollX: 0, scrollY: -window.scrollY, onclone: function (d) { d.getElementById("sheet").style.boxShadow = "none"; } }); };
       var A, B;
