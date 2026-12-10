@@ -4,77 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>أدوات PDF | مُيَسِّر التقارير المدرسية</title>
-<meta name="description" content="ادمج ملفات PDF أو قسّم ملف PDF، مباشرة في متصفحك دون رفع ملفاتك إلى أي خادم.">
+<meta name="description" content="ادمج ملفات PDF في ملف واحد أو استخرج صفحات من ملف PDF، مباشرة في متصفحك دون رفع ملفاتك إلى أي خادم.">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-<style>
-:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--accent:#17445a;--onaccent:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--accent:#5fa8d3;--onaccent:#0b141a}}
+:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--navy:#17445a;--green:#00682f;--teal:#008080;--blue:#2c7db5;--lg:#3fac72;--onnavy:#fff;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--green:#52c1b4;--teal:#52c1b4;--navy:#1f5a77}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
-.top{padding:20px 16px 8px;max-width:1280px;margin:auto}
-.top a{color:var(--accent);text-decoration:none;font-size:.9rem}
-.top h1{margin:4px 0 0;font-size:1.5rem;color:var(--accent)}
-.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
-.app{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:12px 16px 32px;max-width:1280px;margin:auto;align-items:start}
-@media(max-width:900px){.app{grid-template-columns:1fr}}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
-fieldset{border:0;border-bottom:1px dashed var(--border);margin:0 0 12px;padding:0 0 12px}
-legend{font-weight:700;color:var(--accent);padding:0;margin-bottom:6px}
-label{display:block;font-size:.88rem;color:var(--muted);margin:8px 0 2px}
-input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
-textarea{min-height:70px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.row{border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:8px;background:var(--bg)}
-.ck{display:flex;align-items:center;gap:8px;margin:4px 0;color:var(--text);font-size:.92rem}
-.ck input{width:auto}
-button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 12px}
-button.main{background:var(--accent);color:var(--onaccent);width:100%;padding:11px;font-weight:700;margin-top:6px}
-button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin-top:6px;font-size:.85rem}
-.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
-.hint a{color:var(--accent);font-weight:700}
-.app{display:block;max-width:760px}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{flex:1;min-width:120px}
-.tabs button.on{background:var(--accent);color:var(--onaccent)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+.wrap{max-width:760px;margin:auto;padding:0 18px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.brand{font-weight:800;font-size:1.15rem;color:var(--green);text-decoration:none}
+.back{color:var(--muted);text-decoration:none;font-size:.92rem}
+.hero{background:var(--navy);color:var(--onnavy);border-radius:22px;padding:28px 24px;text-align:center;position:relative;overflow:hidden;margin-top:6px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--blue),var(--lg))}
+.hero h1{margin:0 0 6px;font-size:clamp(1.5rem,4.5vw,2rem)}
+.hero p{margin:0 auto;max-width:560px;opacity:.92}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 14px}
+.tabs button{font:inherit;cursor:pointer;text-align:center;background:var(--surface);color:var(--text);border:2px solid var(--border);border-radius:18px;padding:14px 10px}
+.tabs button b{display:block;font-size:1.1rem;color:var(--green)}
+.tabs button span{display:block;font-size:.85rem;color:var(--muted)}
+.tabs button.on{border-color:var(--navy);box-shadow:0 4px 16px rgba(23,68,90,.2)}
+.panel{background:var(--surface);border:2px solid var(--navy);border-radius:18px;padding:18px 20px}
 .pane{display:none}.pane.on{display:block}
-.fl{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-top:6px;background:var(--bg)}
+.st{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+.st i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.st b{font-size:1.05rem;color:var(--green)}.st small{display:block;color:var(--muted);font-size:.88rem}
+.step{margin-bottom:18px}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--teal);border-radius:14px;padding:16px;cursor:pointer;color:var(--teal);font-weight:700;margin-top:8px;background:var(--bg)}
+.pick input{display:none}
+.fl{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:12px;padding:6px 10px;margin-top:6px;background:var(--bg)}
+.fl b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem}
 .fl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--navy);background:transparent;color:var(--navy);padding:4px 11px}
 .fl button{padding:2px 9px}
-.msg{margin-top:8px;font-size:.9rem;color:var(--muted)}
-.msg.err{color:#c0392b}
-.rd{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.92rem}.rd input{width:auto}
+button.main{background:var(--navy);color:#fff;width:100%;padding:13px;font-weight:700;font-size:1.05rem;margin-top:6px;border-radius:14px}
+button:disabled{opacity:.6;cursor:wait}
+.opt{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.opt.sel{border-color:var(--navy);background:var(--bg)}
+.opt input{margin-top:6px}
+.opt b{display:block}.opt small{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--teal);color:var(--teal);border-radius:99px;padding:2px 12px;font-size:.85rem}
+input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.msg{margin-top:10px;font-size:.95rem;color:var(--muted);text-align:center}
+.msg.err{color:#c0392b;font-weight:700}
+.safe{margin-top:14px;font-size:.88rem;color:var(--muted);text-align:center}
+footer{margin:36px 0 24px;padding-top:16px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--blue),var(--lg)) 1;color:var(--muted);font-size:.88rem;text-align:center}
+footer a{color:inherit}
+@media(max-width:520px){.tabs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="vendor/pdf-lib.min.js?v=1"></script>
 <script src="vendor/jszip.min.js?v=1"></script>
 </head>
 <body>
-<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>أدوات PDF</h1><p>دمج ملفات PDF وتقسيمها. تتم المعالجة داخل متصفحك، ولا تُرفع ملفاتك إلى أي مكان.</p></header>
-<main class="app"><div class="panel">
-<div class="tabs"><button type="button" class="on" data-t="m">دمج ملفات PDF</button><button type="button" data-t="s">تقسيم ملف PDF</button></div>
+<div class="wrap">
+<div class="nav"><a class="brand" href="index.html">مُيَسِّر التقارير المدرسية</a><a class="back" href="index.html">← الصفحة الرئيسية</a></div>
+<header class="hero"><h1>أدوات PDF</h1><p>اجمع عدة ملفات في ملف واحد، أو خذ صفحات معينة من ملف. كل شيء يتم على جهازك.</p></header>
 
+<div class="tabs"><button type="button" class="on" data-t="m"><b>دمج ملفات</b><span>اجمع عدة ملفات PDF في ملف واحد</span></button><button type="button" data-t="s"><b>تقسيم ملف</b><span>خذ صفحات معينة من ملف PDF</span></button></div>
+
+<div class="panel">
 <section class="pane on" id="p-m">
-<label>اختر الملفات بالترتيب الذي تريده (يمكنك إضافة ملفات على دفعات)</label>
-<input type="file" id="mIn" accept="application/pdf,.pdf" multiple>
-<div id="mList"></div>
-<button class="main" id="mGo" type="button">دمج وتحميل</button>
+<div class="step"><div class="st"><i>1</i><div><b>اختر الملفات</b><small>اختر ملفين أو أكثر، ويمكنك الإضافة على دفعات</small></div></div>
+<label class="pick"><input type="file" id="mIn" accept="application/pdf,.pdf" multiple>＋ اختيار ملفات PDF</label></div>
+<div class="step"><div class="st"><i>2</i><div><b>رتّبها</b><small>الملف الأول في القائمة يكون في بداية الملف الجديد. استخدم ▲ ▼ للترتيب و✕ للحذف</small></div></div>
+<div id="mList"></div></div>
+<div class="step"><div class="st"><i>3</i><div><b>ادمج وحمّل</b></div></div>
+<button class="main" id="mGo" type="button">دمج وتحميل الملف</button></div>
 <div class="msg" id="mMsg"></div>
 </section>
 
 <section class="pane" id="p-s">
-<label>اختر ملف PDF</label>
-<input type="file" id="sIn" accept="application/pdf,.pdf">
-<div class="msg" id="sInfo"></div>
-<label>الصفحات (مثال: 1-3, 5, 8-10)</label>
-<input id="sR" placeholder="1-3, 5, 8-10" dir="ltr" style="text-align:left">
-<div class="rd"><input type="radio" name="sm" id="sm1" value="one" checked><label for="sm1" style="margin:0">استخراج هذه الصفحات في ملف واحد</label></div>
-<div class="rd"><input type="radio" name="sm" id="sm2" value="ranges"><label for="sm2" style="margin:0">كل مدى (مفصول بفاصلة) في ملف مستقل، داخل ملف zip</label></div>
-<div class="rd"><input type="radio" name="sm" id="sm3" value="each"><label for="sm3" style="margin:0">كل صفحة في ملف مستقل، داخل ملف zip (يتجاهل خانة الصفحات)</label></div>
-<button class="main" id="sGo" type="button">تقسيم وتحميل</button>
+<div class="step"><div class="st"><i>1</i><div><b>اختر الملف</b></div></div>
+<label class="pick"><input type="file" id="sIn" accept="application/pdf,.pdf">＋ اختيار ملف PDF</label>
+<div class="msg" id="sInfo"></div></div>
+<div class="step"><div class="st"><i>2</i><div><b>ماذا تريد أن تفعل؟</b></div></div>
+<label class="opt sel"><input type="radio" name="sm" id="sm1" value="one" checked><div><b>أخذ صفحات معينة في ملف واحد</b><small>مثل: أريد الصفحات 1 إلى 3 والصفحة 5 فقط</small></div></label>
+<label class="opt"><input type="radio" name="sm" id="sm3" value="each"><div><b>فصل كل صفحة في ملف مستقل</b><small>تحصل على ملف مضغوط (zip) فيه كل صفحة وحدها</small></div></label>
+<div id="rBox" style="margin-top:10px"><label for="sR" style="font-weight:700">اكتب أرقام الصفحات</label>
+<input type="text" id="sR" placeholder="مثال: 1-3, 5" dir="ltr" style="text-align:left">
+<div class="chips"><span class="chip" data-v="1-3">1-3 ← من صفحة 1 إلى 3</span><span class="chip" data-v="1, 5">1, 5 ← صفحة 1 وصفحة 5</span><span class="chip" data-v="2-4, 8">2-4, 8 ← من 2 إلى 4 مع صفحة 8</span></div></div></div>
+<div class="step"><div class="st"><i>3</i><div><b>قسّم وحمّل</b></div></div>
+<button class="main" id="sGo" type="button">تقسيم وتحميل</button></div>
 <div class="msg" id="sMsg"></div>
 </section>
+<p class="safe">🔒 ملفاتك لا تغادر جهازك: المعالجة تتم داخل المتصفح ولا تُرفع إلى أي مكان.</p>
+</div>
 
-</div></main>
+<footer>هذا الموقع مستقل وغير تابع لوزارة التعليم. © مُيَسِّر التقارير المدرسية<br><a href="terms.html">شروط الاستخدام وسياسة الخصوصية</a></footer>
+</div>
 <script>
 var $=function(i){return document.getElementById(i)};
 function msg(id,t,err){var e=$(id);e.textContent=t||"";e.className="msg"+(err?" err":"")}
@@ -82,6 +101,8 @@ function dl(blob,name){var a=document.createElement("a");a.href=URL.createObject
 function rd(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsArrayBuffer(f)})}
 function base(n){return String(n||"ملف").replace(/\.pdf$/i,"")}
 Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){b.onclick=function(){Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.className=x===b?"on":""});Array.prototype.forEach.call(document.querySelectorAll(".pane"),function(p){p.className="pane"+(p.id==="p-"+b.dataset.t?" on":"")})}});
+Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(o){o.onclick=function(){var r=o.querySelector("input");r.checked=true;Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.classList.toggle("sel",x===o)});$("rBox").style.display=r.value==="one"?"block":"none"}});
+Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(c){c.onclick=function(){$("sR").value=c.dataset.v;$("sR").focus()}});
 
 /* دمج */
 var mf=[];
