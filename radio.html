@@ -174,7 +174,7 @@ function fitEv0(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.class
 function fitEv(){var sh=$("sheet"),ev=sh.querySelector(".ev");sh.classList.remove("tight");if(ev&&ev.children.length===3&&ev.querySelectorAll("img").length===3)ev.classList.add("e3");fitEv0();if(ev&&!sh.classList.contains("evbig")){var n=ev.querySelectorAll("img").length,h=parseInt(sh.style.getPropertyValue("--evh"))||0;if(n>=1&&n<=3&&h&&h<300){sh.classList.add("tight");fitEv0()}}}
 function render(){render0();icons();decorate();fitEv()}
 var lastG=null;
-function gfix(t,f){return f?t.replace(/الطلبة|الطلاب/g,"الطالبات"):t.replace(/الطلبة|الطالبات/g,"الطلاب")}
+function gfix(t,f){var X=/^(ال|و|ف|ب|ل)?(فهم|وهم|سهم|أسهم|اسهم|يسهم|تسهم|نسهم|مهم|تفهم|يفهم|نفهم|اتهم|يتهم|نهم)$/;t=f?t.replace(/الطلبة|الطلاب/g,"الطالبات"):t.replace(/الطلبة|الطالبات/g,"الطلاب");return t.replace(/[\u0621-\u064A]+/g,function(w){return f?(w.length>3&&/هم$/.test(w)&&!X.test(w)?w.slice(0,-2)+"هن":w):(w.length>3&&/هن$/.test(w)?w.slice(0,-2)+"هم":w)})}
 function LS(h,t){return '<div class="sec"><h3>'+h+'</h3>'+t.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).map(function(x,i){return '<div class="g"><b>'+(i+1)+'-</b><span>'+esc(x)+'</span></div>'}).join("")+"</div>"}
 function PS(h,t){return '<div class="sec"><h3>'+h+'</h3><p>'+esc(t).replace(/\n/g,"<br>")+"</p></div>"}
 function render0(){var _f0=$("gender").value==="f";if(lastG!==_f0){lastG=_f0;["goal","goals","steps"].forEach(function(k){$(k).value=gfix($(k).value,_f0)})}
