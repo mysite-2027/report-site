@@ -532,7 +532,7 @@
         ];
       }
     }
-    var multiPg = evBreak > 0 || !!opt.evBig || sheet.offsetHeight > 1135, sigFoot = !!opt.sigAll || !multiPg;
+    var multiPg = evBreak > 0 || !!opt.evBig || sheet.offsetHeight > 1135, sigFoot = !!opt.sigAll;
     if (sigTable && !sigFoot) {
       sigTable = table([new D.TableRow({ cantSplit: true, children: sigCells })], sigCols, { float: { horizontalAnchor: D.TableAnchorType.MARGIN, relativeHorizontalPosition: D.RelativeHorizontalPosition.CENTER, verticalAnchor: D.TableAnchorType.PAGE, absoluteVerticalPosition: LAND ? 9450 : 14450, overlap: D.OverlapType.NEVER, topFromText: 200, bottomFromText: 0 } });
       ch.push(sigTable);
