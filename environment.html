@@ -55,6 +55,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
 .ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
+.ev.e3{grid-template-columns:1fr 1fr 1fr}.ev.e3 div:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}
 .bx{display:inline-block;width:12px;height:12px;border:1.5px solid var(--p);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
 .bx.on{background:var(--g2);border-color:var(--g2)}
 table.t{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
@@ -99,7 +100,7 @@ table.t.v td{height:24px;padding:2px 6px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="vendor/deco.js?v=3"></script>
+<script src="vendor/deco.js?v=4"></script>
 <script src="vendor/prof.js?v=1"></script>
 </head>
 <body>
@@ -190,14 +191,14 @@ $("sheet").innerHTML=
 '<div class="bar">نموذج تهيئة البيئة الصفية</div>'+
 '<div class="info"><div class="w"><b>اسم '+(gv?"المنفّذة":"المنفّذ")+":</b>"+esc(v("visitor")||"—")+"</div>"+"<div><b>المادة:</b>"+esc(v("subj")||"—")+"</div><div><b>الصف / الشعبة:</b>"+esc(v("cls")||"—")+"</div><div><b>التاريخ:</b>"+esc(dt||"—")+"</div><div><b>الفصل الدراسي:</b>"+esc(v("lesson")||"—")+"</div><div class=\"w\"><b>مكان التنفيذ:</b>"+esc(v("place")||"—")+"</div></div>"+
 '<div class="sec"><h3>عناصر التهيئة</h3><table class="t v"><tr><th style="width:6%">م</th><th style="width:36%">عنصر التهيئة</th><th style="width:8%">'+RT[0]+'</th><th style="width:9%">'+RT[1]+'</th><th style="width:8%">'+RT[2]+'</th><th style="width:9%">'+RT[3]+'</th><th style="width:24%">ملاحظات</th></tr>'+tb+"</table></div>"+
-(evs?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+evs+"</div></div>":"")+
 (pos?LS("الأهداف",pos):"")+
 (rec?LS("خطوات التنفيذ",rec):"")+
+(evs?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+evs+"</div></div>":"")+
 '<div class="sig4'+(stampOn?"":" nost")+'"><div><b>'+(gv?"المنفّذة":"المنفّذ")+'</b><div class="sg"></div>'+esc(v("visitor"))+"</div>"+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+"</div></div>":"")+"<div><b>"+(gp?"مديرة المدرسة":"مدير المدرسة")+'</b><div class="sg"></div>'+esc(v("principal"))+"</div></div>"+
 '<div class="band"></div>'
 }
-function fitEv0(){var sh=$("sheet");sh.style.removeProperty("--evh");var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
-function fitEv(){var sh=$("sheet"),ev=sh.querySelector(".ev");sh.classList.remove("tight");fitEv0();if(ev&&!sh.classList.contains("evbig")){var n=ev.querySelectorAll("img").length,h=parseInt(sh.style.getPropertyValue("--evh"))||0;if(n>=1&&n<=2&&h&&h<300){sh.classList.add("tight");fitEv0()}}}
+function fitEv0(){var sh=$("sheet");sh.style.removeProperty("--evh");var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=(ev.classList.contains("e3")?1:Math.ceil(ev.children.length/2)),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
+function fitEv(){var sh=$("sheet"),ev=sh.querySelector(".ev");sh.classList.remove("tight");if(ev&&ev.children.length===3&&ev.querySelectorAll("img").length===3)ev.classList.add("e3");fitEv0();if(ev&&!sh.classList.contains("evbig")){var n=ev.querySelectorAll("img").length,h=parseInt(sh.style.getPropertyValue("--evh"))||0;if(n>=1&&n<=3&&h&&h<300){sh.classList.add("tight");fitEv0()}}var _h=$("evHint");if(_h){var _v=parseInt(sh.style.getPropertyValue("--evh"))||0;_h.style.display=(ev&&ev.querySelector("img")&&_v&&_v<170&&!(window.MuyassirDeco&&MuyassirDeco.big()))?"block":"none"}}
 function render(){render0();fitEv()}
 ["clr","alx","frm","dept","school","visitor","gv","place","subj","cls","vdate","lesson","pos","rec","principal"].forEach(function(i){$(i).addEventListener("input",function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}render()})});
 $("rows").addEventListener("input",function(e){var d=e.target.closest(".row");if(d&&e.target.dataset.k){rows[+d.dataset.i][e.target.dataset.k]=e.target.value;render()}});
@@ -229,18 +230,18 @@ var _one=0,_e=document.getElementById("sheet"),_o={w:_e.style.width,m:_e.style.m
 var cv;try{cv=await html2canvas(sh,{scale:sc0,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){d.getElementById("sheet").style.boxShadow="none"}});}finally{_e.style.width=_o.w;_e.style.minHeight=_o.m}
 var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),pw=210,ph=297,H=Math.round(cv.width*ph/pw),y=0,first=true,imgH=cv.height*pw/cv.width;
 if(imgH<=ph*1.3){var k=imgH>ph?ph/imgH:1;pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",(pw-pw*k)/2,0,pw*k,imgH*k);if(k<.97){var _sh=document.getElementById("sheet"),_K=_sh.children,_bh=Math.round(_K[_K.length-1].getBoundingClientRect().height*cv.width/_sh.offsetWidth),_bc=document.createElement("canvas");_bc.width=cv.width;_bc.height=_bh;_bc.getContext("2d").drawImage(cv,0,cv.height-_bh,cv.width,_bh,0,0,cv.width,_bh);var _mm=_bh*pw/cv.width;pdf.addImage(_bc.toDataURL("image/jpeg",.95),"JPEG",0,ph-_mm,pw,_mm)}y=cv.height;_one=1}
-var sc=cv.width/sh.offsetWidth,K=sh.children,R=function(e){return e.getBoundingClientRect()},t0=R(sh).top,nk=K.length,hb=Math.round((R(K[0]).bottom-t0)*sc),bandPx=Math.round(R(K[nk-1]).height*sc),bandY=cv.height-bandPx,SG=K[nk-2],sigTop=Math.round((R(SG).top-t0)*sc),sigPx=Math.round(R(SG).height*sc),gap=Math.round(10*sc),cEnd=sigTop,bs=[],br=[],extra=false;
+var sc=cv.width/sh.offsetWidth,K=sh.children,R=function(e){return e.getBoundingClientRect()},t0=R(sh).top,nk=K.length,hb=Math.round((R(K[0]).bottom-t0)*sc),bandPx=Math.round(R(K[nk-1]).height*sc),bandY=cv.height-bandPx,SG=K[nk-2],sigTop=Math.round((R(SG).top-t0)*sc),sigPx=Math.round(R(SG).height*sc),gap=Math.round(10*sc),cEnd=sigTop,bs=[],br=[],extra=false,_sa=!!($("sigAll")&&$("sigAll").checked);
 for(var q=0;q<nk-2;q++)bs.push((R(K[q]).bottom-t0)*sc);
 Array.prototype.forEach.call(sh.querySelectorAll("tr"),function(e){br.push((R(e).bottom-t0)*sc)});
 var mkPage=function(){var c=document.createElement("canvas");c.width=cv.width;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,H);return{c:c,x:x}};
 var addSig=function(P){P.x.drawImage(cv,0,sigTop,cv.width,sigPx,0,H-bandPx-gap-sigPx,cv.width,sigPx)};
 var addBand=function(P){P.x.drawImage(cv,0,bandY,cv.width,bandPx,0,H-bandPx,cv.width,bandPx)};
 var push=function(P){if(!first)pdf.addPage();pdf.addImage(P.c.toDataURL("image/jpeg",.95),"JPEG",0,0,pw,ph);first=false};
-while(!_one&&y<cEnd-5){var cap=(first?H:H-hb)-bandPx,end=Math.min(y+cap,cEnd);
+while(!_one&&y<cEnd-5){var cap=(first?H:H-hb)-bandPx-(_sa?sigPx+gap:0),end=Math.min(y+cap,cEnd);
 if(end<cEnd){var pick=function(arr,lo){var c=arr.filter(function(z){return z>lo&&z<=end+1});return c.length?Math.max.apply(null,c):null};var e1=pick(bs,y+cap*.7)||pick(br,y+cap*.4)||pick(bs,y+cap*.4);if(e1)end=Math.min(cEnd,Math.round(e1))}
 var P=mkPage(),oy=0;if(!first){P.x.drawImage(cv,0,0,cv.width,hb,0,0,cv.width,hb);oy=hb}
 P.x.drawImage(cv,0,y,cv.width,end-y,0,oy,cv.width,end-y);
-if(end>=cEnd){if(H-bandPx-gap-sigPx-(oy+end-y)>=gap)addSig(P);else extra=true}
+if(_sa)addSig(P);else if(end>=cEnd){if(H-bandPx-gap-sigPx-(oy+end-y)>=gap)addSig(P);else extra=true}
 addBand(P);push(P);y=end}
 if(extra){var P2=mkPage();if(!first)P2.x.drawImage(cv,0,0,cv.width,hb,0,0,cv.width,hb);addSig(P2);addBand(P2);push(P2)}
 var nm=("نموذج تهيئة البيئة الصفية "+($("subj").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
@@ -250,11 +251,11 @@ m.textContent="تم تجهيز الملف.";
 finally{b.disabled=false;b.textContent=old}
 };
 Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el,i){el.onchange=function(e){var f=e.target.files[0];if(f)shrink(f,1400,"image/jpeg",function(d){imgs[i]=d;render()});else{imgs[i]=null;render()}}});
-if(window.MuyassirDeco)MuyassirDeco.attach({ev:true});
+if(window.MuyassirDeco)MuyassirDeco.attach({ev:true,sigAll:true,hint:true});
 drawRows();render();
 $("word").onclick=async function(){var b=$("word"),old=b.textContent,m=$("pm")||$("msg");if(m)m.textContent="";b.disabled=true;b.textContent="جارٍ إنشاء ملف Word…";
 try{var ld=function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})};
-if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=17");
+if(!window.docx)await ld("/vendor/docx.min.js?v=1");if(!window.muyassirWord)await ld("/vendor/word.js?v=18");
 var nm=("نموذج تهيئة البيئة الصفية "+($("subj").value.trim()||"")).trim().replace(/[\\\/:*?"<>|]/g,"-");
 var blob;try{blob=await window.muyassirWord($("sheet"),(function(){var o=window.MuyassirDeco?MuyassirDeco.wordOpts({title:nm}):{title:nm};o.evH=340;return o})())}finally{if(window.MuyassirDeco)MuyassirDeco.apply()}
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nm+".docx";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
