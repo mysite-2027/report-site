@@ -55,6 +55,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;margin
 .ev img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 .ev div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
 .ev div:only-child:last-child:nth-child(odd){width:100%;justify-self:stretch}
+.ev.e3{grid-template-columns:1fr 1fr 1fr}.ev.e3 div:last-child:nth-child(odd){grid-column:auto;width:auto;justify-self:stretch}
 .bx{display:inline-block;width:12px;height:12px;border:1.5px solid var(--p);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
 .bx.on{background:var(--g2);border-color:var(--g2)}
 table.t{width:100%;border-collapse:collapse;font-size:1em;table-layout:fixed}
@@ -89,6 +90,7 @@ table.at th.sp,table.at td.sp{border:0;background:#fff;padding:0;width:2%}
 .sig3 .sg{display:none}
 .nost{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:1fr}
 .sheet.sq .info div,.sheet.sq .sec,.sheet.sq .bar,.sheet.sq .ev div{border-radius:0}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpl{font:inherit;font-weight:700;padding:10px;border:2px solid var(--green,#00682f);color:var(--green,#00682f);background:#fff;border-radius:10px;cursor:pointer}.tpl:hover{background:var(--green,#00682f);color:#fff}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -115,6 +117,7 @@ table.at th.sp,table.at td.sp{border:0;background:#fff;padding:0;width:2%}
 <button type="button" class="del" id="logoDel" style="width:100%">إزالة الشعار</button>
 <p class="hint">لا يتضمن هذا الموقع أي شعار حكومي. افتح <a href="https://www.moe.gov.sa/assets/logos/moe-logo.png" target="_blank" rel="noopener">رابط الشعار</a> ثم: <b>من الكمبيوتر</b> انقر على الصورة بالزر الأيمن واختر «نسخ الصورة»، وارجع هنا واضغط Ctrl + V. أو <b>من الجوال أو الكمبيوتر</b> اختر «حفظ الصورة» ثم اضغط «Choose File» أعلاه واختر الصورة من جهازك. تأكد أن استخدامك للشعار مسموح في جهتك.</p>
 </fieldset>
+<fieldset><legend>نماذج جاهزة</legend><p class="hint" style="margin-top:0">اضغط على نموذج ليُملأ موضوع الجلسة والأهداف والنتائج والتوصيات، ثم عدّل ما تشاء. (سيُستبدل ما كتبته في هذه الخانات)</p><div class="tpls"><button type="button" class="tpl" data-i="0">التعلم النشط</button><button type="button" class="tpl" data-i="1">التقويم التكويني</button><button type="button" class="tpl" data-i="2">إدارة الصف</button><button type="button" class="tpl" data-i="3">توظيف التقنية</button></div></fieldset>
 <fieldset><legend>محتوى التقرير</legend>
 <p class="hint" style="margin-top:0">في الأهداف والنتائج والتوصيات: اكتب كل بند في سطر مستقل وسيُرقَّم تلقائيًا. الأقسام الفارغة لا تظهر في التقرير.</p>
 <label>أهداف الجلسة</label><textarea id="goals"></textarea>
@@ -189,8 +192,8 @@ gl+row(rs,rc)+(n?at:"")+
 '<div class="band"></div>'
 }
 IDS.forEach(function(i){$(i).addEventListener("input",function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}render()})});
-function fitEv0(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig,.sig3,.sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=Math.ceil(ev.children.length/2),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
-function fitEv(){var sh=$("sheet"),ev=sh.querySelector(".ev");sh.classList.remove("tight");fitEv0();if(ev&&!sh.classList.contains("evbig")){var n=ev.querySelectorAll("img").length,h=parseInt(sh.style.getPropertyValue("--evh"))||0;if(n>=1&&n<=2&&h&&h<300){sh.classList.add("tight");fitEv0()}}}
+function fitEv0(){var sh=$("sheet");sh.style.removeProperty("--evh");if(sh.classList.contains("evbig"))return;var ev=sh.querySelector(".ev"),sig=sh.querySelector(".sig,.sig3,.sig4");if(!ev||!sig||!ev.children.length)return;var sec=ev.parentElement,rows=(ev.classList.contains("e3")?1:Math.ceil(ev.children.length/2)),c=ev.children[0].offsetHeight,H=1122,sp=sh.offsetHeight>H+2?H-sh.offsetHeight-6:sig.offsetTop-(sec.offsetTop+sec.offsetHeight)-14;var h=Math.max(78,Math.min(460,Math.round(c+sp/rows)));sh.style.setProperty("--evh",h+"px")}
+function fitEv(){var sh=$("sheet"),ev=sh.querySelector(".ev");sh.classList.remove("tight");if(ev&&ev.children.length===3&&ev.querySelectorAll("img").length===3)ev.classList.add("e3");fitEv0();if(ev&&!sh.classList.contains("evbig")){var n=ev.querySelectorAll("img").length,h=parseInt(sh.style.getPropertyValue("--evh"))||0;if(n>=1&&n<=3&&h&&h<300){sh.classList.add("tight");fitEv0()}}}
 function render(){render0();fitEv()}
 $("reset").onclick=function(){["num","vdate","topic","tool","place","nextd","target","goals","res","recs","names"].forEach(function(i){$(i).value=""});imgs=[null,null,null,null];Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el){el.value=""});render()};
 Array.prototype.forEach.call(document.querySelectorAll(".ev-in"),function(el,i){el.onchange=function(e){var f=e.target.files[0];if(f)shrink(f,1400,"image/jpeg",function(d){imgs[i]=d;render()});else{imgs[i]=null;render()}}});
@@ -251,6 +254,8 @@ if(m)m.textContent="تم تجهيز ملف Word. افتحه وعدّل ما تش
 finally{b.disabled=false;b.textContent=old}
 };
 if(location.pathname.indexOf("/demo")===0)$("word").style.display="none";
+var TPL=[{"topic": "توظيف استراتيجيات التعلم النشط في الحصة", "goals": "تعرّف مفهوم التعلم النشط وأهميته\nتبادل أمثلة تطبيقية لاستراتيجيات التعلم النشط\nالاتفاق على استراتيجيتين لتنفيذهما في الحصص القادمة", "res": "عرض نماذج لاستراتيجيات التعلم النشط وتبادل الخبرات حولها\nتحديد استراتيجيتين مناسبتين لكل مادة\nالاتفاق على تطبيقهما وتوثيق النتائج", "recs": "تطبيق الاستراتيجيتين خلال أسبوعين وتوثيق الشواهد\nعرض النتائج في الجلسة القادمة"}, {"topic": "أدوات التقويم التكويني وتوظيفها في الحصة", "goals": "التعرف على أدوات التقويم التكويني المناسبة\nتبادل نماذج لأدوات تقويم قصيرة\nالاتفاق على أداة تقويم تُنفَّذ في الحصص القادمة", "res": "عرض أدوات متنوعة للتقويم التكويني وتبادل الخبرات\nاختيار أداة مناسبة لكل مادة\nالاتفاق على موعد التطبيق وطريقة التوثيق", "recs": "تطبيق أداة التقويم المتفق عليها وتوثيق نتائجها\nمناقشة النتائج في الجلسة القادمة"}, {"topic": "استراتيجيات إدارة الصف وتعزيز السلوك الإيجابي", "goals": "التعرف على استراتيجيات فعّالة لإدارة الصف\nتبادل التجارب في التعامل مع المواقف الصفية\nالاتفاق على أساليب لتعزيز السلوك الإيجابي", "res": "عرض مواقف صفية حقيقية وتحليلها\nتبادل حلول مجرّبة وتحديد أنسبها\nالاتفاق على أساليب تعزيز مشتركة", "recs": "تطبيق الأساليب المتفق عليها ومتابعة أثرها\nمشاركة التجارب الناجحة في الجلسة القادمة"}, {"topic": "توظيف التقنية ومنصة مدرستي في التدريس", "goals": "التعرف على أدوات تقنية تدعم التعلم\nتبادل تجارب توظيف منصة مدرستي والمنصات التعليمية في الحصة\nالاتفاق على أداة تقنية تُطبَّق خلال الأسبوع القادم", "res": "استعراض أدوات ومنصات تعليمية، ومنها منصة مدرستي، وتبادل الخبرات حولها\nتجربة أداة بصورة تطبيقية\nالاتفاق على خطة توظيفها", "recs": "توظيف الأداة المتفق عليها ومنصة مدرستي في حصتين على الأقل\nتوثيق التجربة وعرضها في الجلسة القادمة"}];
+Array.prototype.forEach.call(document.querySelectorAll(".tpl"),function(b){b.onclick=function(){var t=TPL[+b.dataset.i];["topic","goals","res","recs"].forEach(function(k){$(k).value=t[k];$(k).dispatchEvent(new Event("input",{bubbles:true}))})}});
 </script>
 <script src="vendor/evdel.js?v=1"></script>
 </body>
