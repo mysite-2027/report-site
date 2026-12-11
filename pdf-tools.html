@@ -176,9 +176,6 @@ function buildSug(A){var n=A.n,P=A.pages,S=[];
 var blanks=P.map(function(p,i){return p.blank?i:-1}).filter(function(i){return i>=0});
 if(blanks.length&&blanks.length<n){var g=[],cur=[];for(var i=0;i<n;i++){if(P[i].blank){if(cur.length)g.push(cur);cur=[]}else cur.push(i)}if(cur.length)g.push(cur);
 if(g.length>=2)S.push({id:"blank",t:"فصل الملف عند الصفحات الفارغة",d:"وجدت "+blanks.length+" صفحة فارغة تفصل بين أجزاء الملف. تُحذف الصفحات الفارغة من النتيجة.",g:g,tag:"مقترح"})}
-var nb=P.filter(function(p){return !p.blank}).length,cnt={};P.forEach(function(p,i){var seen={};p.lines.slice(0,2).forEach(function(l){if(!seen[l]){seen[l]=1;cnt[l]=cnt[l]||[];cnt[l].push(i)}})});
-var cands=Object.keys(cnt).filter(function(l){var c=cnt[l].length;return c>=2&&c<nb}).sort(function(a,b){return cnt[b].length-cnt[a].length}).slice(0,2);
-cands.forEach(function(l){var st=cnt[l],set={};st.forEach(function(i){set[i]=1});var g=runs(function(i){return set[i]},n);if(g.length>=2)S.push({id:"h"+S.length,t:"كل مستند يبدأ بعبارة «"+l.replace(/#/g,"…")+"»",d:"تكررت هذه العبارة أعلى "+st.length+" صفحات، فيبدو أن الملف مجموعة مستندات متتالية.",g:g,tag:"مقترح"})});
 var sz=runs(function(i){return i>0&&(P[i].w!==P[i-1].w||P[i].h!==P[i-1].h)&&Math.abs(P[i].w-P[i-1].w)+Math.abs(P[i].h-P[i-1].h)>20},n);
 if(sz.length>=2&&sz.length<=30){var anyL=P.some(function(p){return p.o==="l"}),anyP=P.some(function(p){return p.o==="p"});S.push({id:"size",t:anyL&&anyP?"فصل الملف عند تغيّر اتجاه أو حجم الصفحة":"فصل الملف عند تغيّر حجم الصفحة",d:"الصفحات في الملف ليست كلها بحجم واحد.",g:sz})}
 if(n>=2)S.push({id:"each",t:"كل صفحة في ملف مستقل",d:"مناسب لشهادات أو صفحات تُوزَّع كلٌّ على حدة.",g:P.map(function(p,i){return [i]})});
