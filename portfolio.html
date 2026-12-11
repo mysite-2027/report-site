@@ -112,7 +112,7 @@ body{background:#fff}
 <fieldset><legend>بيانات الملف</legend>
 <div class="two"><div><label>اسم المعلمة / المعلم</label><input id="teacher"></div><div><label>المادة</label><input id="subj"></div></div>
 <div class="two"><div><label>الصفوف</label><input id="cls" placeholder="ثاني متوسط"></div><div><label>العام الدراسي</label><input id="year" placeholder="1448 هـ"></div></div>
-<label>الفصل</label><select id="term"><option value="">بدون</option><option>الأول</option><option>الثاني</option><option>الفصلان الأول والثاني</option></select></fieldset>
+<label>الفصل الدراسي</label><select id="term"><option value="">بدون</option><option>الأول</option><option>الثاني</option><option>الأول والثاني</option></select></fieldset>
 <fieldset><legend>الشواهد (<span id="evn">0</span>)</legend>
 <p class="hint">اختر معيارًا لكل شاهد، وأضف عنوانه ووصفه وصوره. يجمع الملف الشواهد تحت معاييرها بالترتيب.</p>
 <div id="rows"></div><button type="button" id="addRow" style="margin-top:8px">+ إضافة شاهد</button>
@@ -169,7 +169,7 @@ var _st=0;function pfSave(){if(DEMO)return;clearTimeout(_st);_st=setTimeout(func
 function pfData(){return{v:1,f:{subj:$("subj").value,cls:$("cls").value,year:$("year").value,term:$("term").value},rows:rows}}
 var OKIMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
 function clean(o){var R=[];if(!o||!Array.isArray(o.rows))return null;o.rows.slice(0,MAXE).forEach(function(r){if(!r||typeof r!=="object")return;var x=+r.ax;R.push({ax:x>=0&&x<AX.length?Math.floor(x):0,t:String(r.t||"").slice(0,200),d:String(r.d||"").slice(0,80),desc:String(r.desc||"").slice(0,2000),imp:String(r.imp||"").slice(0,500),im:(Array.isArray(r.im)?r.im:[]).filter(function(s){return typeof s==="string"&&s.length<3e6&&OKIMG.test(s)}).slice(0,MAXI)})});
-var f=o.f&&typeof o.f==="object"?o.f:{};return{rows:R,f:{subj:String(f.subj||"").slice(0,100),cls:String(f.cls||"").slice(0,100),year:String(f.year||"").slice(0,50),term:["","الأول","الثاني","الفصلان الأول والثاني"].indexOf(f.term)>-1?f.term:""}}}
+var f=o.f&&typeof o.f==="object"?o.f:{};return{rows:R,f:{subj:String(f.subj||"").slice(0,100),cls:String(f.cls||"").slice(0,100),year:String(f.year||"").slice(0,50),term:(f.term==="الفصلان الأول والثاني"?"الأول والثاني":(["","الأول","الثاني","الأول والثاني"].indexOf(f.term)>-1?f.term:""))}}}
 function apply(c){if(!c)return;rows=c.rows.length?c.rows:[{ax:0,t:"",d:"",desc:"",imp:"",im:[]}];["subj","cls","year","term"].forEach(function(k){$(k).value=c.f[k]||""});drawRows();render()}
 function render(){
 var sh=$("sheet");sh.style.setProperty("--p",CLR[$("clr").value]||CLR.n);var _g=CLG[$("clr").value];sh.style.setProperty("--g1",_g?_g[0]:"");sh.style.setProperty("--g2",_g?_g[1]:"");sh.style.setProperty("--tl",_g?_g[1]:"");sh.style.setProperty("--bt",CLB[$("clr").value]||"");sh.style.setProperty("--bp",CLBG[$("clr").value]||"");var _k=$("clr").value;var _l=CLL[_k]||[CLR[_k]||"",CLR[_k]||""];sh.style.setProperty("--b",_l[0]);sh.style.setProperty("--gr",_l[1]);sh.classList.toggle("al-r",$("aln").value==="r");sh.classList.toggle("sq",$("frm").value==="s");
@@ -180,7 +180,7 @@ var by=AX.map(function(){return[]});used.forEach(function(r){by[r.ax].push(r)});
 var toc=AX.map(function(a,i){return by[i].length?'<div class="g"><span>'+(i+1)+"- "+esc(a)+" ("+by[i].length+(by[i].length===1?" شاهد":" شواهد")+")</span></div>":""}).join("");
 var n=0,cards=AX.map(function(a,i){return(by[i].length?'<div class="bar pgb">المعيار '+(i+1)+": "+esc(a)+"</div>":"")+by[i].map(function(r){n++;var im=r.im.map(function(d){return"<div><img alt=\"\" src=\""+d+"\"></div>"}).join("");
 return'<div class="sec"><h3>الشاهد '+n+(r.t?": "+esc(r.t):"")+'</h3><div class="g"><b>المعيار:</b><span>'+esc(a)+"</span></div>"+(r.d?'<div class="g"><b>التاريخ:</b><span>'+esc(r.d)+"</span></div>":"")+(r.desc?'<div class="g"><b>الوصف:</b><span>'+esc(r.desc)+"</span></div>":"")+(r.imp?'<div class="g"><b>الأثر على '+T.st+':</b><span>'+esc(r.imp)+"</span></div>":"")+(im?'<div class="ev pf n'+Math.min(r.im.length,4)+(by[i].length===1?" a1":"")+'">'+im+"</div>":"")+"</div>"}).join("")}).join("");
-var term=v("term")?" — الفصل "+v("term"):"";
+var term=v("term")?" — الفصل الدراسي "+v("term"):"";
 $("sheet").innerHTML=
 '<div class="sh-head"><div class="tx">'+esc(v("dept")||"الإدارة العامة للتعليم بمنطقة الرياض")+"<span>"+esc(v("school")||"اسم المدرسة")+'</span></div><div>'+(L?'<img alt="" src="'+L+'">':"")+"</div></div>"+
 '<div class="bar">ملف الإنجاز</div>'+
