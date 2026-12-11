@@ -43,7 +43,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 .hd .tx{font-weight:700;font-size:.9em;line-height:1.5;text-align:center}
 .hd img{max-height:64px;max-width:170px;object-fit:contain;display:block}
 .ttl{background:#000;color:#fff;text-align:center;font-weight:800;padding:3px 8px;font-size:1.02em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.nm{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;font-weight:800;font-size:1.05em;border-top:2px solid #000}
+.nm{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:6px 10px;font-weight:800;font-size:1em;white-space:nowrap;border-top:2px solid #000}
 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
 .sh .st{font-weight:800;font-size:1.05em;text-decoration:underline;text-underline-offset:4px}
 .sb{border:2px solid #000;min-width:62px;text-align:center;font-weight:700;font-size:.85em;line-height:1.3;padding:2px 6px}
@@ -55,6 +55,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 .op{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:700;margin-top:2px}
 .op.v{flex-direction:column;gap:0}
 .ring{border:2px solid #000;border-radius:99px;padding:0 8px}
+.nm>span:first-child{flex:1;display:flex;align-items:flex-end;gap:6px}.fl{flex:1}
 .dot{display:inline-block;min-width:90px;border-bottom:1.5px dotted #000;text-align:center;font-weight:700}
 .mt{display:flex;gap:12px}.mt>span:first-child,.mt>b:first-child{flex:1}.mt .bb{flex:1;border-right:1.5px solid #000;padding-right:10px}
 .dl{border-bottom:1.5px dotted #000;height:24px}
@@ -162,7 +163,7 @@ var tot=0,cnt=0,h="";
 SECS.forEach(function(s,si){var its=vs(s,valid(s),si);if(!its.length)return;var st=its.length*(+s.sc||0);tot+=st;cnt+=its.length;
 h+='<div class="sh"><span class="st">السؤال '+ORD[si]+": "+esc(s.ins.trim()||defIns(s.t,f))+'</span><div class="sb">الدرجة<i>'+AD(+st.toFixed(1))+"</i></div></div><div class=\"qs\">"+(CUR=its,s.t==="match"?'<div class="qb"><span class="n"></span><div class="c mt"><b>العمود (أ)</b><b class="bb">العمود (ب)</b></div></div>':"")+its.map(function(it,i){return itemHtml(s,it,i+1,key)}).join("")+"</div>"});
 var parts=[v("exam")+(v("enum")?" ("+eno(v("enum"))+")":""),v("subj")?"لمادة "+v("subj"):"",v("term")?"الفصل الدراسي "+v("term"):"",v("year")?"للعام الدراسي "+v("year"):"",+$("ver").value?"النموذج ("+LET[+$("ver").value-1]+")":""].filter(Boolean);
-$("sheet").innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl">'+esc(parts.join(" ")||"اختبار")+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+" رباعيًا: "+DOTS(260)+"</span><span>الصف: "+(v("cls")?"<b>"+esc(v("cls"))+"</b>":DOTS(50))+"&nbsp;&nbsp; الفصل: "+(v("sect")?"<b>"+esc(v("sect"))+"</b>":DOTS(40))+'</span><span>الدرجة: '+DOTS(40)+" / "+AD(+tot.toFixed(1))+"</span></div></div>"+
+$("sheet").innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl">'+esc(parts.join(" ")||"اختبار")+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+" رباعيًا: <span class=\"dot fl\">&nbsp;</span></span><span>الصف: "+(v("cls")?"<b>"+esc(v("cls"))+"</b>":DOTS(50))+"&nbsp;&nbsp; الفصل: "+(v("sect")?"<b>"+esc(v("sect"))+"</b>":DOTS(40))+'</span><span>الدرجة: '+DOTS(40)+" / "+AD(+tot.toFixed(1))+"</span></div></div>"+
 (key?'<div class="keytag">نموذج الإجابة — للمعلم</div>':"")+h+
 '<div class="ft">'+'<div class="a"><span>انتهت الأسئلة، تمنياتنا لكم بالتوفيق</span><span>'+(v("tch")?(f?"معلمة":"معلم")+" المادة: "+esc(v("tch")):"")+"</span></div></div>"}
 $("logoIn").onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);logo=c.toDataURL("image/png");sto("rpt_logo",logo);render()};im.src=r.result};r.readAsDataURL(fl)};
