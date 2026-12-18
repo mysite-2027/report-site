@@ -45,9 +45,10 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 .hd img{max-height:64px;max-width:170px;object-fit:contain;display:block}
 .ttl{background:#000;color:#fff;text-align:center;font-weight:800;padding:3px 8px;font-size:1.02em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nm{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:6px 10px;font-weight:800;font-size:1em;white-space:nowrap;border-top:2px solid var(--bc)}
-.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .sh .st{font-weight:800;font-size:1.05em;text-decoration:underline;text-underline-offset:4px}
-.sbv{display:block;min-height:1.7em}.sb{border:2px solid var(--bc);min-width:86px;text-align:center;font-weight:700;font-size:.85em;line-height:1.3;padding:2px 6px}
+.gb{display:inline-block;min-width:54px}
+.sbv{display:block;min-height:1.3em}.sb{border:2px solid var(--bc);min-width:50px;flex:none;text-align:center;font-weight:700;font-size:.8em;line-height:1.2;padding:1px 4px}
 .sb i{display:block;border-top:1.5px solid var(--bc);font-style:normal}
 .qb{border:1.5px solid var(--bc);border-top:0;padding:var(--pd,5px) 10px;display:flex;gap:8px;break-inside:avoid}
 .qs{border-top:1.5px solid var(--bc);margin-top:6px}
@@ -99,7 +100,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 <button class="del" id="word" type="button" style="width:100%;margin-top:6px;padding:8px">حفظ Word (قابل للتعديل)</button>
 <button class="del" id="reset" type="button" style="width:100%;margin-top:6px;padding:8px">مسح الأسئلة</button>
 <p class="hint" id="pm"></p>
-<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="showKey" style="width:auto"> عرض نموذج الإجابة في المعاينة</label>
+
 </section>
 <section class="stage"><article class="sheet" id="sheet"></article></section>
 </main>
@@ -129,7 +130,7 @@ function save(){var o={secs:SECS};META.forEach(function(k){o[k]=$(k).value});sto
 function newItem(t){return t==="mcq"?{q:"",o:["","",""],c:0}:t==="tf"?{q:"",a:1,fix:""}:t==="blank"?{q:"",ans:""}:t==="match"?{q:"",m:0}:{q:"",n:3}}
 function addSec(t){var ns={t:t,ins:"",sc:1,items:[newItem(t),newItem(t)]};if(t==="match"){ns.bs=["","","",""];ns.items=[newItem(t),newItem(t),newItem(t),newItem(t)];ns.items.forEach(function(x,i){x.m=i})}SECS.push(ns);drawP();render()}
 var TN={mcq:"اختيار من متعدد",tf:"صح أو خطأ",blank:"أكمل الفراغ",match:"صل بين العمودين",essay:"سؤال مقالي"};
-function defIns(t,f){return t==="match"?(f?"صلي":"صل")+" بين العمود (أ) والعمود (ب) بكتابة الحرف المناسب في القوس:":t==="mcq"?(f?"اختاري":"اختر")+" الإجابة الصحيحة مما يلي:":t==="tf"?(f?"ضعي":"ضع")+" علامة (✓) أو (✗) أمام العبارات التالية مع تصحيح الخطأ إن وجد:":t==="blank"?(f?"أكملي":"أكمل")+" الفراغات التالية بما يناسبها:":(f?"أجيبي":"أجب")+" عن الأسئلة التالية:"}
+function defIns(t,f){return t==="match"?(f?"صلي":"صل")+" العمود (أ) بما يناسبه من العمود (ب):":t==="mcq"?(f?"اختاري":"اختر")+" الإجابة الصحيحة مما يلي:":t==="tf"?(f?"ضعي":"ضع")+" علامة (✓) أو (✗) أمام العبارات التالية مع تصحيح الخطأ إن وجد:":t==="blank"?(f?"أكملي":"أكمل")+" الفراغات التالية بما يناسبها:":(f?"أجيبي":"أجب")+" عن الأسئلة التالية:"}
 function cnt(k,v){var o="";for(var n=2;n<=10;n++)o+='<option'+(n===v?" selected":"")+">"+n+"</option>";return '<select data-k="'+k+'">'+o+"</select>"}
 function mpanel(s){var h='<div class="two"><div><label>عدد فقرات العمود (أ)</label>'+cnt("na",s.items.length)+'</div><div><label>عدد عناصر العمود (ب)</label>'+cnt("nb",s.bs.length)+"</div></div>";
 h+='<label>العمود (أ)</label>'+s.items.map(function(it,i){return '<div class="it mrow" data-i="'+i+'"><span class="mn">'+(i+1)+'</span><input data-k="q" value="'+esc(it.q)+'" placeholder="الفقرة"></div>'}).join("");
@@ -141,7 +142,7 @@ var h='<div class="sc" data-s="'+si+'"><h4><span>السؤال '+ORD[si]+" — "+
 '<label>درجة كل فقرة</label><input data-k="sc" type="number" min="0" step="0.5" value="'+esc(s.sc)+'" style="max-width:110px">';
 h+=(s.t==="match"?mpanel(s):s.items.map(function(it,ii){var x='<div class="it" data-i="'+ii+'"><label style="margin-top:0">الفقرة '+(ii+1)+' <button type="button" class="del" data-act="delit">حذف</button></label>';
 if(s.t==="mcq"){x+='<textarea data-k="q" placeholder="نص السؤال">'+esc(it.q)+"</textarea>"+it.o.map(function(o,oi){return '<div class="r"><span>'+LET[oi]+'</span><input data-k="o" data-o="'+oi+'" value="'+esc(o)+'" placeholder="الخيار"><input type="radio" name="c'+si+"_"+ii+'" data-k="c" data-o="'+oi+'"'+(it.c===oi?" checked":"")+' title="الإجابة الصحيحة"></div>'}).join("")+'<label>عدد الخيارات</label><select data-k="nopt" style="max-width:110px">'+[2,3,4,5].map(function(n){return '<option'+(it.o.length===n?" selected":"")+">"+n+"</option>"}).join("")+"</select>"+'<p class="hint">اختر الدائرة بجانب الإجابة الصحيحة.</p>'}
-else if(s.t==="tf"){x+='<textarea data-k="q" placeholder="العبارة">'+esc(it.q)+'</textarea><label>الحكم</label><select data-k="a"><option value="1"'+(it.a?" selected":"")+'>صحيحة</option><option value="0"'+(it.a?"":" selected")+'>خاطئة</option></select>'}
+else if(s.t==="tf"){x+='<textarea data-k="q" placeholder="العبارة">'+esc(it.q)+'</textarea>'}
 else if(s.t==="match"){x+='<label>العمود (أ)</label><input data-k="q" value="'+esc(it.q)+'"><label>يطابقه في العمود (ب)</label><select data-k="m">'+(s.bs||[]).map(function(b,bi){return '<option value="'+bi+'"'+(it.m===bi?" selected":"")+">"+LET[bi]+(b.trim()?" - "+esc(b.trim().slice(0,30)):"")+"</option>"}).join("")+"</select>"}
 else if(s.t==="blank"){x+='<textarea data-k="q" placeholder="اكتب الجملة كاملة، مثال: عاصمة المملكة هي الرياض">'+esc(it.q)+'</textarea><button type="button" class="del" data-act="ins" style="margin-top:6px">اجعل الكلمة المحددة فراغًا</button><p class="hint">اكتب الجملة كاملة، ثم حدّد بالماوس الكلمة التي تريدها فراغًا واضغط الزر. تظهر في ورقة الاختبار فراغًا، وفي نموذج الإجابة بكلمتها.</p>'}
 else{x+='<textarea data-k="q" placeholder="نص السؤال">'+esc(it.q)+'</textarea><label>عدد أسطر الإجابة</label><select data-k="n">'+[1,2,3,4,5,6,7,8,9,10].map(function(n){return '<option'+(it.n===n?" selected":"")+">"+n+"</option>"}).join("")+"</select>"}
@@ -158,14 +159,14 @@ render()}
 $("secs").addEventListener("input",onIn);$("secs").addEventListener("change",onIn);
 Array.prototype.forEach.call(document.querySelectorAll("[data-add]"),function(b){b.onclick=function(){addSec(b.dataset.add)}});
 META.forEach(function(k){$(k).addEventListener("input",function(){if(k==="gv")drawP();render()});$(k).addEventListener("change",function(){if(k==="gv")drawP();render()})});
-$("showKey").onchange=function(){KEY=this.checked;render()};
+
 var DOTS=function(w){return '<span class="dot" style="min-width:'+(w||90)+'px">&nbsp;</span>'};
 function mview(s,its,si){var ver=+$("ver").value,Bs=[];(s.bs||[]).forEach(function(t,i){if((t||"").trim())Bs.push({t:t.trim(),i:i})});
 if(ver>=2){var sd=ver*104729+si*37+Bs.length;var rn=function(){sd|=0;sd=sd+0x6D2B79F5|0;var t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};for(var i=Bs.length-1;i>0;i--){var j=Math.floor(rn()*(i+1)),x=Bs[i];Bs[i]=Bs[j];Bs[j]=x}}
 var pos={};Bs.forEach(function(b,j){pos[b.i]=j});return{Bs:Bs,pos:pos,n:Math.max(its.length,Bs.length)}}
-function mrows(s,its,si,key){var M=mview(s,its,si),h='<div class="qb"><span class="n"></span><div class="c mt"><b>العمود (أ)</b><b class="bb">العمود (ب)</b></div></div>';
+function mrows(s,its,si,key){var M=mview(s,its,si),h='<div class="qb"><div class="c mt"><b>العمود (أ)</b><b class="bb">العمود (ب)</b></div></div>';
 for(var i=0;i<M.n;i++){var it=its[i],b=M.Bs[i],L=it&&M.pos[it.m]!=null?LET[M.pos[it.m]]:"؟";
-h+='<div class="qb"><span class="n">'+(it?AD(i+1)+"-":"")+'</span><div class="c mt"><span>'+(it?"( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) "+esc(it.q.trim()).replace(/\n/g,"<br>"):"")+'</span><span class="bb">'+(b?LET[i]+"- "+esc(b.t):"")+"</span></div></div>"}return h}
+h+='<div class="qb"><div class="c mt"><span>'+(it?"<b>"+AD(i+1)+"-</b> ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) "+esc(it.q.trim()).replace(/\n/g,"<br>"):"")+'</span><span class="bb">'+(b?LET[i]+"- "+esc(b.t):"")+"</span></div></div>"}return h}
 function valid(s){return s.items.filter(function(it){return it.q.trim()||(s.t==="mcq"&&it.o.some(function(x){return x.trim()}))})}
 function itemHtml(s,it,n,key){var q=esc(it.q.trim()).replace(/\n/g,"<br>"),x;
 if(s.t==="mcq"){var os=it.o.map(function(o,i){return{l:LET[i],t:o.trim(),i:i}}).filter(function(o){return o.t}),long=os.some(function(o){return o.t.length>26});
@@ -180,7 +181,7 @@ var tot=0,cnt=0,h="";
 SECS.forEach(function(s,si){var its=vs(s,valid(s),si);if(!its.length)return;var st=its.length*(+s.sc||0);tot+=st;cnt+=its.length;
 h+='<div class="sh"><span class="st">السؤال '+ORD[si]+": "+esc(s.ins.trim()||defIns(s.t,f))+'</span><div class="sb"><span class="sbv">&nbsp;</span><i>'+AD(+st.toFixed(1))+"</i></div></div><div class=\"qs\">"+(s.t==="match"?mrows(s,its,si,key):its.map(function(it,i){return itemHtml(s,it,i+1,key)}).join(""))+"</div>"});
 var parts=[v("exam")+(v("enum")?" ("+eno(v("enum"))+")":""),v("subj")?"لمادة "+v("subj"):"",v("term")?"الفصل الدراسي "+v("term"):"",v("year")?"للعام الدراسي "+AD(v("year")):"",+$("ver").value?"النموذج ("+LET[+$("ver").value-1]+")":""].filter(Boolean);
-$("sheet").style.setProperty("--bc","#"+BC());var fz=FS();$("sheet").style.setProperty("--fs",fz[0]);$("sheet").style.setProperty("--lh",fz[1]);$("sheet").style.setProperty("--pd",fz[2]);$("sheet").innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" ")||"اختبار")+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+" رباعيًا: <span class=\"dot fl\">&nbsp;</span></span><span>الصف: "+(v("cls")?"<b>"+esc(AD(v("cls")))+"</b>":DOTS(50))+"&nbsp;&nbsp; الفصل: "+(v("sect")?"<b>"+esc(AD(v("sect")))+"</b>":DOTS(40))+'</span><span>الدرجة: '+DOTS(40)+" / "+AD(+tot.toFixed(1))+"</span></div></div>"+
+$("sheet").style.setProperty("--bc","#"+BC());var fz=FS();$("sheet").style.setProperty("--fs",fz[0]);$("sheet").style.setProperty("--lh",fz[1]);$("sheet").style.setProperty("--pd",fz[2]);$("sheet").innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" ")||"اختبار")+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+" رباعيًا: <span class=\"dot fl\">&nbsp;</span></span><span>الصف: "+(v("cls")?"<b>"+esc(AD(v("cls")))+"</b>":DOTS(50))+"&nbsp;&nbsp; الفصل: "+(v("sect")?"<b>"+esc(AD(v("sect")))+"</b>":DOTS(40))+'</span><span>الدرجة: <span class="gb">&nbsp;</span> / '+AD(+tot.toFixed(1))+"</span></div></div>"+
 (key?'<div class="keytag">نموذج الإجابة — للمعلم</div>':"")+h+
 '<div class="ft">'+'<div class="a"><span>انتهت الأسئلة، تمنياتنا '+(f?"لكنّ":"لكم")+' بالتوفيق</span><span>'+(v("tch")?(f?"معلمة":"معلم")+" المادة: "+esc(v("tch")):"")+"</span></div></div>"}
 $("logoIn").onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);logo=c.toDataURL("image/png");sto("rpt_logo",logo);render()};im.src=r.result};r.readAsDataURL(fl)};
@@ -224,7 +225,7 @@ var B=bx(one(12));
 kids.push(tbl([
 [cell(tx.map(function(t){return P([R(t,{b:1,sz:22})],{al:CEN,af:0})}),4400,{bd:{top:one(12),right:one(12),left:none,bottom:none}}),cell([P(lg,{al:D.AlignmentType.END,af:0})],6106,{bd:{top:one(12),left:one(12),right:none,bottom:none}})],
 [cell([P([R(parts.join(" ")||"اختبار",{b:1,sz:24,c:TC()[1]})],{al:CEN,af:0})],W,{span:2,sh:{type:D.ShadingType.CLEAR,fill:TC()[0],color:"auto"},bd:{top:one(12),left:one(12),right:one(12),bottom:none}})],
-[cell([P([R("اسم "+(f?"الطالبة":"الطالب")+" رباعيًا: "+dots(40)+"      الصف: "+(AD(v("cls"))||dots(10))+"    الفصل: "+(AD(v("sect"))||dots(8))+"      الدرجة: "+dots(6)+" / "+AD(+tot.toFixed(1)),{b:1,sz:24})],{af:0})],W,{span:2,bd:{top:one(12),left:one(12),right:one(12),bottom:one(12)}})]
+[cell([P([R("اسم "+(f?"الطالبة":"الطالب")+" رباعيًا: "+dots(40)+"      الصف: "+(AD(v("cls"))||dots(10))+"    الفصل: "+(AD(v("sect"))||dots(8))+"      الدرجة:            / "+AD(+tot.toFixed(1)),{b:1,sz:24})],{af:0})],W,{span:2,bd:{top:one(12),left:one(12),right:one(12),bottom:one(12)}})]
 ],[7400,3106]));
 SECS.forEach(function(s,si){var its=vs(s,valid(s),si);if(!its.length)return;var st=its.length*(+s.sc||0);
 kids.push(P([],{af:60}));
