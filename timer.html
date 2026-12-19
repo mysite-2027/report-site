@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مؤقّت الحصة والأنشطة | مُيَسِّر التقارير المدرسية</title>
+<meta name="description" content="قسّم وقت الحصة بين الأنشطة، وشغّل عدًّا تنازليًا كبيرًا لكل نشاط مع تنبيه صوتي عند الانتهاء.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--accent:#17445a;--onaccent:#fff;--green:#00682f;--lg:#3fac72;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--accent:#5fa8d3;--onaccent:#0b141a;--green:#52c1b4;--lg:#52c1b4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.top{padding:20px 16px 8px;max-width:1100px;margin:auto}
+.top a{color:var(--accent);text-decoration:none;font-size:.9rem}
+.top h1{margin:4px 0 0;font-size:1.5rem;color:var(--accent)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.app{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:16px;padding:12px 16px 32px;max-width:1100px;margin:auto;align-items:start}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+label{display:block;font-size:.88rem;color:var(--muted);margin:8px 0 2px}
+input[type=text],input[type=number]{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 12px}
+button.main{background:var(--accent);color:var(--onaccent);font-weight:800;padding:12px 28px;font-size:1.15rem;border-radius:12px}
+button.del{border-color:var(--border);color:var(--muted);padding:3px 9px;font-size:.85rem}
+button:disabled{opacity:.5;cursor:default}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.act{display:flex;gap:6px;align-items:center;margin:6px 0}
+.act .n{width:24px;text-align:center;font-weight:700;color:var(--muted)}
+.act input[type=text]{flex:1;min-width:0}
+.act input[type=number]{width:64px;flex:none}
+@media(max-width:480px){.act{flex-wrap:wrap}.act input[type=text]{flex:1 1 60%}.panel{padding:12px}.stage .tm{font-size:22vw}button.main{width:100%}}
+.act.cur{background:var(--bg);border-radius:8px;outline:2px solid var(--lg)}
+.sum{margin-top:8px;font-size:.92rem;color:var(--muted)}
+.sum.bad{color:#b3261e}
+.chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.92rem;color:var(--text)}
+.chk input{width:auto}
+.stage{text-align:center;padding:26px 16px}
+.stage .nm{font-size:clamp(1.3rem,3.5vw,2rem);font-weight:800;color:var(--accent);min-height:1.6em}
+.stage .tm{font-size:clamp(4rem,16vw,9rem);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;direction:ltr;margin:6px 0}
+.stage .tm.end{color:#b3261e}
+.bar{height:12px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px auto 14px;max-width:560px}
+.bar i{display:block;height:100%;width:0;background:var(--lg);transition:width .3s linear}
+.next{color:var(--muted);margin-top:12px}
+.quick{margin-top:18px;border-top:1px dashed var(--border);padding-top:12px}
+.quick button{margin:3px}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>مؤقّت الحصة والأنشطة</h1><p>قسّم وقت الحصة بين الأنشطة، وشغّل العدّ التنازلي لكل نشاط مع تنبيه عند الانتهاء.</p></header>
+<main class="app">
+<section class="panel">
+<label for="total">مدة الحصة (دقيقة)</label>
+<input type="number" id="total" min="5" max="180" value="45">
+<label>أنشطة الحصة (الاسم والدقائق)</label>
+<div id="acts"></div>
+<div class="row"><button type="button" id="add">+ نشاط</button><button type="button" id="auto">توزيع الوقت بالتساوي</button></div>
+<div class="sum" id="sum"></div>
+<label class="chk"><input type="checkbox" id="snd" checked> تنبيه صوتي عند انتهاء كل نشاط</label>
+<label class="chk"><input type="checkbox" id="auto2" checked> الانتقال تلقائيًا للنشاط التالي</label>
+<p class="hint">تُحفظ خطتك في متصفحك على هذا الجهاز فقط.</p>
+</section>
+<section class="panel stage" id="stage">
+<div class="nm" id="nm">اضغط «ابدأ»</div>
+<div class="tm" id="tm">00:00</div>
+<div class="bar"><i id="pb"></i></div>
+<div class="row" style="justify-content:center"><button type="button" class="main" id="go">ابدأ</button><button type="button" id="skip">التالي ⏭</button><button type="button" id="rst">إعادة</button><button type="button" id="mute" title="كتم الصوت">🔊 الصوت</button><button type="button" id="full">ملء الشاشة</button></div>
+<div class="next" id="nx"></div>
+<div class="quick"><div class="hint">مؤقّت سريع (بعيدًا عن الخطة):</div>
+<button type="button" data-q="1">١ دقيقة</button><button type="button" data-q="2">٢ دقيقة</button><button type="button" data-q="3">٣ دقائق</button><button type="button" data-q="5">٥ دقائق</button><button type="button" data-q="10">١٠ دقائق</button></div>
+</section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},K="timer1",P={total:45,snd:true,auto:true,acts:[{n:"تهيئة وتمهيد",m:5},{n:"عرض الدرس",m:15},{n:"نشاط تطبيقي",m:15},{n:"تقويم وختام",m:10}]};
+try{var r=JSON.parse(localStorage.getItem(K)||"null");if(r&&r.acts&&r.acts.length)P=Object.assign(P,r)}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+var R={i:-1,left:0,end:0,run:false,quick:false,tick:null};
+function sumTxt(){var s=P.acts.reduce(function(a,x){return a+(+x.m||0)},0),d=P.total-s,e=$("sum");e.className="sum"+(d<0?" bad":"");e.textContent="المجموع "+s+" دقيقة من "+P.total+(d>0?" — متبقٍّ "+d:d<0?" — زيادة "+(-d)+" دقيقة":" — مكتمل")}
+function drawActs(){var h="";P.acts.forEach(function(a,i){h+='<div class="act'+(R.i===i&&!R.quick?" cur":"")+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span><input type="text" data-k="n" value="'+esc(a.n)+'" placeholder="اسم النشاط"><input type="number" data-k="m" min="1" max="180" value="'+a.m+'"><button type="button" class="del" data-a="up" title="للأعلى">▲</button><button type="button" class="del" data-a="dn" title="للأسفل">▼</button><button type="button" class="del" data-a="x">حذف</button></div>'});$("acts").innerHTML=h;sumTxt()}
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return(m<10?"0":"")+m+":"+(s%60<10?"0":"")+s%60}
+var full=0;
+function show(){var cur=R.quick?{n:"مؤقّت سريع"}:P.acts[R.i];if(R.i<0&&!R.quick){$("nm").textContent="اضغط «ابدأ»";$("tm").textContent=fmt((P.acts[0]?P.acts[0].m:0)*60000);$("pb").style.width="0";$("nx").textContent="";$("go").textContent="ابدأ";return}
+if(!cur){$("nm").textContent="انتهت الحصة 🎉";$("tm").textContent="00:00";$("pb").style.width="100%";$("nx").textContent="";$("go").textContent="ابدأ من جديد";return}
+var left=R.run?Math.max(0,R.end-Date.now()):R.left;$("nm").textContent=cur.n||"نشاط "+(R.i+1);$("tm").textContent=fmt(left);$("tm").className="tm"+(left<=10000&&R.run?" end":"");$("pb").style.width=(100-left/R.full*100)+"%";
+var nx=R.quick?null:P.acts[R.i+1];$("nx").textContent=nx?"التالي: "+(nx.n||"نشاط "+(R.i+2))+" ("+nx.m+" د)":(R.quick?"":"آخر نشاط");$("go").textContent=R.run?"إيقاف مؤقت":"متابعة"}
+var AC=null,WL=null;
+function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}try{if(navigator.wakeLock&&!WL)navigator.wakeLock.request("screen").then(function(l){WL=l;l.addEventListener("release",function(){WL=null})}).catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&R.run){WL=null;unlock()}});
+function beep(){if(!P.snd)return;try{var c=AC||new (window.AudioContext||window.webkitAudioContext)(),t=c.currentTime;for(var k=0;k<3;k++){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,t+k*.5);g.gain.exponentialRampToValueAtTime(.4,t+k*.5+.03);g.gain.exponentialRampToValueAtTime(.0001,t+k*.5+.4);o.start(t+k*.5);o.stop(t+k*.5+.45)}}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+function begin(i,ms){R.i=i;R.full=ms;R.left=ms;R.end=Date.now()+ms;R.run=true;clearInterval(R.tick);R.tick=setInterval(loop,200);drawActs();show()}
+function loop(){if(!R.run)return;var left=R.end-Date.now();if(left<=0){R.run=false;clearInterval(R.tick);beep();if(R.quick){R.quick=false;R.i=-1;$("nm").textContent="انتهى الوقت";$("tm").textContent="00:00";$("nx").textContent="";$("go").textContent="ابدأ";drawActs();return}
+if(P.auto&&R.i+1<P.acts.length){begin(R.i+1,P.acts[R.i+1].m*60000)}else{R.i=P.acts.length;drawActs();show()}return}show()}
+$("go").onclick=function(){unlock();if(R.quick){if(R.run){R.left=R.end-Date.now();R.run=false}else{R.end=Date.now()+R.left;R.run=true}show();return}
+if(R.i<0||R.i>=P.acts.length){if(!P.acts.length)return;begin(0,P.acts[0].m*60000);return}
+if(R.run){R.left=R.end-Date.now();R.run=false;clearInterval(R.tick)}else{R.end=Date.now()+R.left;R.run=true;clearInterval(R.tick);R.tick=setInterval(loop,200)}show()};
+$("skip").onclick=function(){if(R.quick)return;var n=R.i+1;if(n<P.acts.length)begin(n,P.acts[n].m*60000);else{R.run=false;clearInterval(R.tick);R.i=P.acts.length;drawActs();show()}};
+$("rst").onclick=function(){R.run=false;R.quick=false;R.i=-1;clearInterval(R.tick);drawActs();show()};
+$("full").onclick=function(){var e=$("stage");if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen()};
+document.querySelector(".quick").addEventListener("click",function(e){var q=e.target.dataset&&e.target.dataset.q;if(!q)return;unlock();R.quick=true;R.i=0;begin(0,+q*60000);R.i=0;drawActs();show()});
+$("acts").addEventListener("input",function(e){var a=e.target.closest(".act"),k=e.target.dataset.k;if(!a||!k)return;var o=P.acts[+a.dataset.i];o[k]=k==="m"?Math.max(1,Math.min(180,parseInt(e.target.value)||1)):e.target.value;save();sumTxt();if(R.i<0)show()});
+$("acts").addEventListener("click",function(e){var a=e.target.closest(".act"),t=e.target.dataset.a;if(!a||!t)return;var i=+a.dataset.i;if(t==="x")P.acts.splice(i,1);else{var j=i+(t==="up"?-1:1);if(j<0||j>=P.acts.length)return;var x=P.acts[i];P.acts[i]=P.acts[j];P.acts[j]=x}save();drawActs();if(R.i<0)show()});
+$("add").onclick=function(){P.acts.push({n:"",m:5});save();drawActs()};
+$("auto").onclick=function(){var n=P.acts.length;if(!n)return;var b=Math.floor(P.total/n),r=P.total-b*n;P.acts.forEach(function(a,i){a.m=Math.max(1,b+(i<r?1:0))});save();drawActs();if(R.i<0)show()};
+$("total").oninput=function(){P.total=Math.max(5,Math.min(180,parseInt(this.value)||45));save();sumTxt()};
+function mu(){$("mute").textContent=P.snd?"🔊 الصوت":"🔇 مكتوم";$("snd").checked=P.snd}
+$("snd").onchange=function(){P.snd=this.checked;save();mu()};$("mute").onclick=function(){P.snd=!P.snd;save();mu();if(P.snd)unlock()};$("auto2").onchange=function(){P.auto=this.checked;save()};
+$("total").value=P.total;$("auto2").checked=P.auto;mu();drawActs();show();
+</script>
+</body>
+</html>
