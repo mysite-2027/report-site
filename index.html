@@ -22,6 +22,7 @@ a{color:inherit}
 .hero h1{margin:0 0 10px;font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.4}
 .hero p{margin:0 auto;max-width:620px;opacity:.92;font-size:1.05rem}
 h2{color:var(--green);font-size:1.35rem;margin:36px 0 12px}
+h3.sec{background:var(--navy);color:#fff;font-size:1.1rem;margin:26px 0 12px;padding:8px 16px;border-radius:12px;text-align:center;border-bottom:3px solid var(--lg)}
 .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .card{flex:1 1 230px;background:var(--surface);border:2px solid var(--navy);border-radius:18px;padding:16px 18px;text-decoration:none;display:flex;flex-direction:column;gap:6px}
 @media(min-width:760px){.card{max-width:calc((100% - 28px)/3)}}
@@ -36,7 +37,7 @@ a.card:hover{box-shadow:0 4px 16px rgba(23,68,90,.25)}
 .steps li::before{content:counter(s);display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-inline-end:8px}
 .note{background:var(--surface);border:1px dashed var(--teal);border-radius:16px;padding:14px 18px;margin-top:24px}
 footer{margin:40px 0 24px;padding-top:16px;border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--blue),var(--lg)) 1;color:var(--muted);font-size:.88rem;text-align:center}
-.grid{counter-reset:n}.card{counter-increment:n}.card::before{content:counter(n,arabic-indic);align-self:flex-start;font-size:.85rem;font-weight:700;min-width:28px;text-align:center;padding:2px 10px;border-radius:99px;background:var(--lg);color:#fff}
+.tools{counter-reset:n}.card{counter-increment:n}.card::before{content:counter(n,arabic-indic);align-self:flex-start;font-size:.85rem;font-weight:700;min-width:28px;text-align:center;padding:2px 10px;border-radius:99px;background:var(--lg);color:#fff}
 </style>
 </head>
 <body>
@@ -48,31 +49,46 @@ footer{margin:40px 0 24px;padding-top:16px;border-top:3px solid transparent;bord
 </header>
 
 <h2>الأدوات والنماذج</h2>
+<div class="tools">
+<h3 class="sec">التقارير</h3>
 <div class="grid">
 <a class="card" href="report.html"><h3>تقرير تنفيذ برنامج</h3><p>ترويسة وبيانات التنفيذ والأهداف وأداة قياس الأثر وأربعة شواهد مصورة وتوقيعات.</p></a>
 <a class="card" href="strategy.html"><h3>تقرير تنفيذ استراتيجية</h3><p>وثّق تنفيذ استراتيجية التدريس بأهدافها وخطواتها وأثرها على التعلم وتحدياتها وتوصياتها، مع شواهد اختيارية.</p></a>
 <a class="card" href="activity.html"><h3>تقرير تنفيذ نشاط</h3><p>وثّق تنفيذ نشاط صفي أو لاصفي بأهدافه وخطواته وأثره وتحدياته وتوصياته، مع شواهد اختيارية.</p></a>
 <a class="card" href="radio.html"><h3>تقرير إذاعة مدرسية</h3><p>وثّق تنفيذ الإذاعة المدرسية بموضوعها وأهدافها وإجراءاتها، مع شواهد اختيارية.</p></a>
-<a class="card" href="remedial.html"><h3>الخطة العلاجية</h3><p>حدّد مظاهر الضعف والإجراءات العلاجية، وسجّل الطلاب ونتيجة التحسن لكل طالب، مع شواهد اختيارية.</p></a>
-<a class="card" href="enrichment.html"><h3>الخطة الإثرائية</h3><p>حدّد مظاهر تميز الطلاب وأساليب التحفيز والإجراءات الإثرائية، وسجّل الطلاب المتميزين، مع شواهد اختيارية.</p></a>
-<a class="card" href="plc.html"><h3>تقرير جلسة مجتمع التعلم المهني</h3><p>اكتب بيانات الجلسة وأهدافها ونتائجها وتوصياتها، مع أسماء وتواقيع الحاضرين.</p></a>
-<a class="card" href="parent.html"><h3>نموذج التواصل مع ولي الأمر</h3><p>وثّق التواصل مع ولي الأمر بوسيلته وهدفه وما تم الاتفاق عليه، مع شواهد اختيارية.</p></a>
-<a class="card" href="environment.html"><h3>نموذج تهيئة البيئة الصفية</h3><p>قيّم عناصر تهيئة الصف، وحدّد الأهداف وخطوات التنفيذ، مع شواهد اختيارية.</p></a>
 <a class="card" href="waiting.html"><h3>تقرير حصة انتظار</h3><p>سجّل بيانات الحصة والأنشطة التي نفّذتها بدل المعلم الغائب، مع شواهد اختيارية.</p></a>
+<a class="card" href="plc.html"><h3>تقرير جلسة مجتمع التعلم المهني</h3><p>اكتب بيانات الجلسة وأهدافها ونتائجها وتوصياتها، مع أسماء وتواقيع الحاضرين.</p></a>
 <a class="card" href="visit.html"><h3>استمارة زيارة صفية</h3><p>قيّم عناصر الدرس بتقدير لكل عنصر، وأضف الملاحظات والتوصيات والتوقيعات.</p></a>
 <a class="card" href="minutes.html"><h3>نموذج اجتماع</h3><p>اكتب الأعمال التي تمت مناقشتها والنتائج والتوصيات، مع أسماء وتواقيع الحاضرين.</p></a>
+</div>
+<h3 class="sec">الخطط والتواصل</h3>
+<div class="grid">
+<a class="card" href="remedial.html"><h3>الخطة العلاجية</h3><p>حدّد مظاهر الضعف والإجراءات العلاجية، وسجّل الطلاب ونتيجة التحسن لكل طالب، مع شواهد اختيارية.</p></a>
+<a class="card" href="enrichment.html"><h3>الخطة الإثرائية</h3><p>حدّد مظاهر تميز الطلاب وأساليب التحفيز والإجراءات الإثرائية، وسجّل الطلاب المتميزين، مع شواهد اختيارية.</p></a>
+<a class="card" href="parent.html"><h3>نموذج التواصل مع ولي الأمر</h3><p>وثّق التواصل مع ولي الأمر بوسيلته وهدفه وما تم الاتفاق عليه، مع شواهد اختيارية.</p></a>
+<a class="card" href="environment.html"><h3>نموذج تهيئة البيئة الصفية</h3><p>قيّم عناصر تهيئة الصف، وحدّد الأهداف وخطوات التنفيذ، مع شواهد اختيارية.</p></a>
+</div>
+<h3 class="sec">الدرجات والمتابعة</h3>
+<div class="grid">
 <a class="card" href="analysis.html"><h3>تحليل الدرجات</h3><p>ألصق درجات الصف لتظهر لك أقل درجة وأعلى درجة والمتوسط، مع رسم بياني يوضح مستويات الطلاب من ممتاز إلى ضعيف.</p></a>
-<a class="card" href="learning.html"><h3>استبانة أنماط التعلم</h3><p>استبانة بأربعة أنماط (بصري وسمعي وحركي وقرائي/كتابي)، تعدّل عباراتها، ويعدّ الطالب إجاباته في دوائر النتيجة، ثم تصدّرها PDF أو Word.</p></a>
-<a class="card" href="attendance.html"><h3>كشف حضور وتوقيع</h3><p>كشف حضور وتوقيع للطلاب أو المعلمين في الورش والتدريب، بعدد الصفوف الذي تحدده.</p></a>
 <a class="card" href="grades.html"><h3>سجل درجات أعمال السنة تقويم تكويني</h3><p>سجّل درجات الطلاب على فترتين (المهام الأدائية 40 والتقويمات 60 والمجموع 100)، وعدّل الأعمدة والدرجات والألوان، وألصق الأسماء من Excel، ثم صدّره PDF أو Word.</p></a>
 <a class="card" href="gradesfinal.html"><h3>سجل درجات أعمال السنة تقويم ختامي</h3><p>سجّل درجات الطلاب على فترتين (المهام الأدائية 40 والتقويمات التحريرية 20 والمجموع 60)، وعدّل الأعمدة والدرجات والألوان، وألصق الأسماء من Excel، ثم صدّره PDF أو Word.</p></a>
 <a class="card" href="tracking.html"><h3>سجل متابعة الطلاب</h3><p>ألصق أسماء الطلاب من Excel، وعدّل أعمدة الأسابيع بالحذف والإضافة، واختر الصفحة طولية أو عرضية، ثم صدّره PDF أو Word.</p></a>
-<a class="card" href="certificate.html"><h3>شهادات الشكر والتقدير</h3><p>شهادات لتكريم الطلاب والطالبات والمعلمين والمعلمات وأولياء الأمور. اختر شكل الشهادة ولونها، واكتب الاسم وسبب التكريم، فتظهر جاهزة للحفظ والطباعة.</p></a>
-<a class="card" href="pdf-tools.html"><h3>أدوات PDF</h3><p>ادمج عدة ملفات PDF في ملف واحد، أو قسّم ملفًا واستخرج صفحاته. تتم المعالجة في متصفحك دون رفع ملفاتك.</p></a>
-<a class="card" href="quiz.html"><h3>مولد الاختبارات</h3><p>صمّم اختبارًا قصيرًا أو فتريًا أو نهائيًا من أسئلة اختيار من متعدد وصح وخطأ وإكمال ومقالي، مع ترويسة جاهزة ونموذج إجابة، ثم صدّره PDF أو Word.</p></a>
+<a class="card" href="attendance.html"><h3>كشف حضور وتوقيع</h3><p>كشف حضور وتوقيع للطلاب أو المعلمين في الورش والتدريب، بعدد الصفوف الذي تحدده.</p></a>
+<a class="card" href="learning.html"><h3>استبانة أنماط التعلم</h3><p>استبانة بأربعة أنماط (بصري وسمعي وحركي وقرائي/كتابي)، تعدّل عباراتها، ويعدّ الطالب إجاباته في دوائر النتيجة، ثم تصدّرها PDF أو Word.</p></a>
+<a class="card" href="quiz.html"><h3>مولد الاختبارات</h3><p>صمّم اختبارًا قصيرًا أو فتريًا أو نهائيًا من أسئلة اختيار من متعدد وصح وخطأ وإكمال ومقالي، مع ترويسة جاهزة وتعبئة تلقائية من حسابك، ثم صدّره PDF أو Word.</p></a>
+</div>
+<h3 class="sec">أدوات مساعدة</h3>
+<div class="grid">
 <a class="card" href="picker.html"><h3>اختيار عشوائي من الفصل</h3><p>يمنحك عدالة في المشاركة داخل الحصة: يختار اسمًا عشوائيًا دون تكرار حتى تشارك كل طالبة، ويشجّع الجميع على الاستعداد، ويوفّر وقتك.</p></a>
 <a class="card" href="timer.html"><h3>مؤقّت الحصة والأنشطة</h3><p>وزّع وقت الحصة بين أنشطتها، وشغّل عدًّا تنازليًا كبيرًا لكل نشاط مع تنبيه عند الانتهاء، فتنتهي حصتك في وقتها.</p></a>
+<a class="card" href="pdf-tools.html"><h3>أدوات PDF</h3><p>ادمج عدة ملفات PDF في ملف واحد، أو قسّم ملفًا واستخرج صفحاته. تتم المعالجة في متصفحك دون رفع ملفاتك.</p></a>
+</div>
+<h3 class="sec">الشهادات والإنجاز</h3>
+<div class="grid">
+<a class="card" href="certificate.html"><h3>شهادات الشكر والتقدير</h3><p>شهادات لتكريم الطلاب والطالبات والمعلمين والمعلمات وأولياء الأمور. اختر شكل الشهادة ولونها، واكتب الاسم وسبب التكريم، فتظهر جاهزة للحفظ والطباعة.</p></a>
 <a class="card" href="portfolio.html"><h3>ملف الإنجاز</h3><p>أضف شواهدك وصورها تحت معايير الأداء الوظيفي، فيُرتّب الملف ويُبنى الفهرس تلقائيًا، ثم صدّره PDF أو Word.</p></a>
+</div>
 </div>
 
 <h2>كيف يعمل؟</h2>
