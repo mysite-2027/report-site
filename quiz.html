@@ -194,13 +194,13 @@ async function pdfOut(k){var b=$(k?"pdfk":"pdf"),old=b.textContent,m=$("pm"),sh=
 if(!window.html2canvas||!window.jspdf){m.textContent="تعذّر تحميل مكتبة الحفظ. تأكد من اتصالك بالإنترنت أو استخدم الطباعة.";return}
 b.disabled=true;b.textContent="جارٍ إنشاء الملف…";KEY=k;render();
 try{var sc0=Math.min(3,Math.sqrt(12e6/(sh.offsetWidth*sh.offsetHeight)));
-var cv=await html2canvas(sh,{scale:sc0,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){d.getElementById("sheet").style.boxShadow="none"}});
+var cv=await html2canvas(sh,{scale:sc0,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){var s=d.getElementById("sheet");s.style.boxShadow="none";var w=d.createTreeWalker(s,4),n,L=[];while(n=w.nextNode())L.push(n);L.forEach(function(t){t.nodeValue=t.nodeValue.replace(/([\u0600-\u06FF])([0-9\u0660-\u0669])/g,"$1\u200A$2").replace(/([0-9\u0660-\u0669])([\u0600-\u06FF])/g,"$1\u200A$2")})}});
 var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),pw=210,ph=297,H=Math.round(cv.width*ph/pw),sc=cv.width/sh.offsetWidth,t0=sh.getBoundingClientRect().top,padT=Math.round(cv.width*9/210),padB=Math.round(cv.width*9/210);
 if(cv.height<=H*1.12){var kk=cv.height>H?H/cv.height:1;pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",pw*(1-kk)/2,0,pw*kk,cv.height*pw/cv.width*kk)}
 else{var bs=[];Array.prototype.forEach.call(sh.querySelectorAll(".qb"),function(e){bs.push((e.getBoundingClientRect().bottom-t0)*sc)});
 var y=0,first=true,total=cv.height;
 while(y<total-3){var top=first?0:padT,cap=H-top-padB,end=Math.min(y+cap,total);
-if(end<total){var cand=bs.filter(function(z){return z>y+cap*.45&&z<=end+1});if(cand.length)end=Math.round(Math.max.apply(null,cand));Array.prototype.forEach.call(sh.querySelectorAll(".sh"),function(h){var ht=(h.getBoundingClientRect().top-t0)*sc,r=h.nextElementSibling&&h.nextElementSibling.querySelector(".qb"),rb=r?(r.getBoundingClientRect().bottom-t0)*sc:0;if(ht>y+cap*.2&&ht<end&&rb>end+1)end=Math.round(ht)})}
+if(end<total){var cand=bs.filter(function(z){return z>y+cap*.45&&z<=end+1});if(cand.length)end=Math.round(Math.max.apply(null,cand));Array.prototype.forEach.call(sh.querySelectorAll(".sh"),function(h){var q=h.nextElementSibling,ht=(h.getBoundingClientRect().top-t0)*sc,qb=q?(q.getBoundingClientRect().bottom-t0)*sc:ht;if(ht>y+2&&ht<end&&qb>end+1&&qb-ht<=cap)end=Math.round(ht)})}
 var c=document.createElement("canvas");c.width=cv.width;c.height=H;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,H);x.drawImage(cv,0,y,cv.width,end-y,0,top,cv.width,end-y);
 if(!first)pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.95),"JPEG",0,0,pw,ph);first=false;y=end}}
 var a=document.createElement("a");a.href=URL.createObjectURL(pdf.output("blob"));a.download=fname(k)+".pdf";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);m.textContent="تم تجهيز الملف."}
