@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحويل التاريخ هجري وميلادي | مُيَسِّر التقارير المدرسية</title>
+<meta name="description" content="حوّل أي تاريخ بين الهجري (أم القرى) والميلادي مع اسم اليوم، وانسخ التاريخ جاهزًا لتقاريرك.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--accent:#17445a;--onaccent:#fff;--green:#00682f;--lg:#3fac72;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--accent:#5fa8d3;--onaccent:#0b141a;--green:#52c1b4;--lg:#52c1b4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.top{padding:20px 16px 8px;max-width:900px;margin:auto}
+.top a{color:var(--accent);text-decoration:none;font-size:.9rem}
+.top h1{margin:4px 0 0;font-size:1.5rem;color:var(--accent)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.app{display:grid;gap:16px;padding:12px 16px 32px;max-width:900px;margin:auto}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.panel h2{margin:0 0 8px;font-size:1.05rem;color:var(--green)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+label{display:block;font-size:.88rem;color:var(--muted);margin:8px 0 2px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+.three{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:6px 12px}
+button.main{background:var(--accent);color:var(--onaccent);font-weight:700}
+.res{margin-top:12px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:12px;text-align:center;min-height:84px}
+.res .d{font-size:1.25rem;font-weight:800;color:var(--accent)}
+.res .w{color:var(--muted);font-size:.92rem}
+.res .n{color:var(--text);font-size:.95rem;margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.err{color:#b3261e}
+.today{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-around;text-align:center}
+.today b{display:block;font-size:1.15rem;color:var(--accent)}
+.today span{color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>تحويل التاريخ هجري وميلادي</h1><p>حوّل التاريخ بين التقويمين (أم القرى) مع اسم اليوم، وانسخه جاهزًا لتقاريرك.</p></header>
+<main class="app">
+<section class="panel"><h2>اليوم</h2><div class="today" id="today"></div></section>
+<div class="cols">
+<section class="panel"><h2>من ميلادي إلى هجري</h2>
+<label for="g">التاريخ الميلادي</label><input type="date" id="g">
+<div class="res" id="r1"></div>
+<div class="row" id="c1"></div></section>
+<section class="panel"><h2>من هجري إلى ميلادي</h2>
+<label>التاريخ الهجري</label>
+<div class="three"><select id="hd"></select><select id="hm"></select><input type="number" id="hy" min="1300" max="1500" value="1448"></div>
+<div class="res" id="r2"></div>
+<div class="row" id="c2"></div></section>
+</div>
+<p class="hint">التحويل بحسب تقويم أم القرى. وقد يختلف يومًا واحدًا عن إعلان الجهات الرسمية لبداية بعض الشهور (مثل رمضان والعيدين) المبنية على الرؤية.</p>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var HF=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric",year:"numeric"});
+var HM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+var WD=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],GM=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function AD(s){return String(s).replace(/[0-9]/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
+function two(n){return(n<10?"0":"")+n}
+function H(d){var o={};HF.formatToParts(d).forEach(function(p){if(p.type!=="literal"&&p.type!=="era")o[p.type]=+p.value});return{y:o.year,m:o.month,d:o.day}}
+function ord(h){return(h.y*12+h.m)*31+h.d}
+function fromH(y,m,d){var gy=Math.round(y*0.970229+621.5744),g=new Date(gy,6,1,12),t=(y*12+m)*31+d;
+for(var i=0;i<60;i++){var c=H(g);if(c.y===y&&c.m===m&&c.d===d)return g;var dm=(y*12+m)-(c.y*12+c.m),dd=d-c.d,delta=Math.round(dm*29.53+dd);if(delta===0)delta=(t>ord(c))?1:-1;if(Math.abs(delta)>400)delta=delta>0?400:-400;g=new Date(g.getFullYear(),g.getMonth(),g.getDate()+delta,12)}return null}
+function hTxt(h,g){return(g?WD[g.getDay()]+" ":"")+AD(h.d)+" "+HM[h.m-1]+" "+AD(h.y)+"هـ"}
+function hNum(h){return AD(h.y)+"/"+AD(two(h.m))+"/"+AD(two(h.d))+"هـ"}
+function gTxt(g){return WD[g.getDay()]+" "+AD(g.getDate())+" "+GM[g.getMonth()]+" "+AD(g.getFullYear())+"م"}
+function gNum(g){return AD(g.getFullYear())+"/"+AD(two(g.getMonth()+1))+"/"+AD(two(g.getDate()))+"م"}
+function cp(t,b){var done=function(){var o=b.textContent;b.textContent="تم النسخ ✓";setTimeout(function(){b.textContent=o},1200)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb(t);done()});else{fb(t);done()}}
+function fb(t){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function btns(id,items){var e=$(id);e.innerHTML="";items.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x[0];b.onclick=function(){cp(x[1],b)};e.appendChild(b)})}
+function dayFmt(g){var h=H(g);return {h:h,g:g}}
+function out1(){var v=$("g").value;if(!v){$("r1").innerHTML='<span class="w">اختر تاريخًا ميلاديًا</span>';$("c1").innerHTML="";return}
+var p=v.split("-"),g=new Date(+p[0],+p[1]-1,+p[2],12),h=H(g);$("r1").innerHTML='<div class="d">'+hTxt(h,g)+'</div><div class="n">'+hNum(h)+'</div><div class="w">'+gTxt(g)+"</div>";btns("c1",[["نسخ (نص)",hTxt(h,g)],["نسخ (أرقام)",hNum(h)]])}
+function dim(y,m){var last=0;for(var d=29;d<=30;d++){var g=fromH(y,m,d);if(g){var c=H(g);if(c.y===y&&c.m===m&&c.d===d)last=d}}return last||29}
+function fillDays(){var y=+$("hy").value||1448,m=+$("hm").value,n=dim(y,m),cur=+$("hd").value||1,h="";for(var d=1;d<=n;d++)h+='<option value="'+d+'"'+(d===Math.min(cur,n)?" selected":"")+">"+AD(d)+"</option>";$("hd").innerHTML=h}
+function out2(){var y=+$("hy").value,m=+$("hm").value,d=+$("hd").value;if(!(y>=1300&&y<=1500)){$("r2").innerHTML='<span class="err">أدخل سنة هجرية بين ١٣٠٠ و١٥٠٠</span>';$("c2").innerHTML="";return}
+var g=fromH(y,m,d);if(!g){$("r2").innerHTML='<span class="err">تاريخ غير صالح</span>';$("c2").innerHTML="";return}
+$("r2").innerHTML='<div class="d">'+gTxt(g)+'</div><div class="n">'+gNum(g)+'</div><div class="w">'+hTxt({y:y,m:m,d:d},g)+"</div>";btns("c2",[["نسخ (نص)",gTxt(g)],["نسخ (أرقام)",gNum(g)]])}
+var now=new Date(),nh=H(now);
+$("today").innerHTML='<div><b>'+hTxt(nh,now)+'</b><span>التاريخ الهجري</span></div><div><b>'+gTxt(now)+'</b><span>التاريخ الميلادي</span></div>';
+var mh="";HM.forEach(function(n,i){mh+='<option value="'+(i+1)+'">'+n+"</option>"});$("hm").innerHTML=mh;$("hm").value=nh.m;$("hy").value=nh.y;fillDays();$("hd").value=nh.d;
+$("g").value=now.getFullYear()+"-"+two(now.getMonth()+1)+"-"+two(now.getDate());
+$("g").oninput=out1;$("hm").onchange=function(){fillDays();out2()};$("hy").oninput=function(){fillDays();out2()};$("hd").onchange=out2;
+out1();out2();
+</script>
+</body>
+</html>
