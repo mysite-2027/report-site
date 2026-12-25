@@ -82,7 +82,8 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 <main class="app">
 <section class="panel">
 <fieldset><legend>نوع الورقة</legend>
-<select id="type"><option value="ws">بحث عن الكلمات</option><option value="cw">كلمات متقاطعة</option><option value="sc">رتّب الحروف</option><option value="fb">أكمل الفراغ (مع بنك كلمات)</option></select>
+<select id="who"><option value="s">اسم الطالبة</option><option value="g">أسماء أعضاء المجموعة</option></select>
+<select id="type" style="margin-top:8px"><option value="ws">بحث عن الكلمات</option><option value="cw">كلمات متقاطعة</option><option value="sc">رتّب الحروف</option><option value="fb">أكمل الفراغ (مع بنك كلمات)</option></select>
 <div id="o_ws">
 <label>الكلمات (كلمة في كل سطر)</label><textarea id="w_ws" placeholder="الشمس&#10;القمر&#10;النجوم&#10;الكوكب"></textarea>
 <div class="two"><div><label>المستوى</label><select id="lvl"><option value="1">سهل: أفقي ورأسي</option><option value="2">متوسط: مع المائل</option></select></div><div><label>حجم الشبكة</label><select id="gsz"><option value="0">تلقائي</option><option>10</option><option>12</option><option>14</option><option>16</option></select></div></div>
@@ -123,7 +124,7 @@ var $=function(i){return document.getElementById(i)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var AD=function(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})};
-var META=["type","w_ws","w_cw","w_sc","w_fb","lvl","gsz","key","les","ins","dept","school","gv","tcol","subj","cls","sect","tch"];
+var META=["type","who","w_ws","w_cw","w_sc","w_fb","lvl","gsz","key","les","ins","dept","school","gv","tcol","subj","cls","sect","tch"];
 var logo=sto("rpt_logo")||null,SEED=1,MSG="";
 var D={};try{D=JSON.parse(sto("ws1")||"{}")}catch(e){}
 META.forEach(function(k){if(D[k]!==undefined&&D[k]!==null){if($(k).type==="checkbox")$(k).checked=!!D[k];else $(k).value=D[k]}});
@@ -208,12 +209,13 @@ function htmlFB(key){var bank=[],rows=[];lines("w_fb").forEach(function(l){if(!/
 if(!rows.length)return'<p class="msg">اكتب جملًا وضع الكلمة المخفية بين [ ] لتظهر الورقة.</p>';
 var r=rng(SEED*53+bank.length),b=shuf(bank.slice(),r);
 return'<div class="bank">'+b.map(function(w){return"<span>"+esc(w)+"</span>"}).join("")+'</div><div class="fb">'+rows.map(function(l,i){return'<p><span class="n">'+AD(i+1)+"-</span> "+esc(l).replace(/\u0001([^\u0002]*)\u0002/g,function(m,w){return'<span class="bl">'+(key?w:"&nbsp;")+"</span>"})+"</p>"}).join("")+"</div>"}
-function render(){save();MSG="";var f=F(),t=$("type").value,key=$("key").checked,v=function(i){return $(i).value.trim()};
+function nmL(f){if($("who").value==="g")return'أسماء أعضاء المجموعة: <span class="fl"></span>';return"اسم "+(f?"الطالبة":"الطالب")+' رباعيًا: <span class="fl"></span>'}
+function render(){save();$("who").options[0].textContent=F()?"اسم الطالبة":"اسم الطالب";MSG="";var f=F(),t=$("type").value,key=$("key").checked,v=function(i){return $(i).value.trim()};
 ["ws","cw","sc","fb"].forEach(function(k){$("o_"+k).style.display=k===t?"block":"none"});
 var body=t==="ws"?htmlWS(key):t==="cw"?htmlCW(key):t==="sc"?htmlSC(key):htmlFB(key);
 var parts=["ورقة عمل",v("subj")?"لمادة "+v("subj"):"",v("les")?"("+v("les")+")":""].filter(Boolean);
 var sh=$("sheet");sh.style.setProperty("--bc","#"+BC());
-sh.innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" "))+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+' رباعيًا: <span class="fl"></span></span><span>الصف: <b class="dot">'+esc(AD(v("cls")))+'</b> الفصل: <b class="dot">'+esc(AD(v("sect")))+"</b></span></div></div>"+
+sh.innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" "))+'</div><div class="nm"><span>'+nmL(f)+'</span><span>الصف: <b class="dot">'+esc(AD(v("cls")))+'</b> الفصل: <b class="dot">'+esc(AD(v("sect")))+"</b></span></div>"+($("who").value==="g"?'<div class="nm"><span><span class="fl"></span></span></div>':"")+"</div>"+
 (key?'<div class="keytag">نسخة المعلمة — بالحل</div>':"")+
 '<div class="act">النشاط: '+esc(TN[t])+" — "+esc(v("ins")||defIns(t))+'</div><div class="cnt">'+body+'</div><div class="ft"><div class="a"><span>تمنياتنا '+(f?"لكنّ":"لكم")+' بالتوفيق</span><span>'+(v("tch")?(f?"معلمة":"معلم")+" المادة: "+esc(v("tch")):"")+"</span></div></div>";
 $("gm").textContent=MSG}
