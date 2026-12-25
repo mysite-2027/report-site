@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مولّد ورقة العمل | مُيَسِّر التقارير المدرسية</title>
+<meta name="description" content="اكتب كلمات الدرس فتحصل على ورقة عمل جاهزة للطباعة: بحث عن الكلمات، كلمات متقاطعة، ترتيب الحروف، أو أكمل الفراغ، مع نسخة المعلمة بالحل.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--text:#16242f;--muted:#5b6b78;--border:#d5dde3;--accent:#17445a;--onaccent:#fff;--green:#00682f;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (prefers-color-scheme:dark){:root{--bg:#10181f;--surface:#18232c;--text:#e8eef2;--muted:#9fb0bc;--border:#2c3b47;--accent:#5fa8d3;--onaccent:#0b141a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.top{padding:20px 16px 8px;max-width:1280px;margin:auto}
+.top a{color:var(--accent);text-decoration:none;font-size:.9rem}
+.top h1{margin:4px 0 0;font-size:1.5rem;color:var(--accent)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.app{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:16px;padding:12px 16px 32px;max-width:1280px;margin:auto;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+fieldset{border:0;border-bottom:1px dashed var(--border);margin:0 0 12px;padding:0 0 12px}
+legend{font-weight:700;color:var(--accent);padding:0;margin-bottom:6px}
+label{display:block;font-size:.88rem;color:var(--muted);margin:8px 0 2px}
+input,select,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)}
+input[type=checkbox]{width:auto}
+textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 12px}
+button.main{background:var(--accent);color:var(--onaccent);width:100%;padding:11px;font-weight:700;margin-top:6px}
+button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-size:.85rem}
+.hint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.ck{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--text);font-size:.95rem}
+.stage{overflow-x:auto;padding-bottom:8px}
+.sheet{--bc:#000;background:#fff;color:#000;width:210mm;min-height:297mm;margin:0 auto;padding:9mm 11mm;box-shadow:0 2px 14px rgba(0,0,0,.18);display:flex;flex-direction:column;font-size:16px;line-height:1.55}
+.box{border:2px solid var(--bc)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;gap:10px}
+.hd .tx{font-weight:700;font-size:.9em;line-height:1.5;text-align:center}
+.hd img{max-height:64px;max-width:170px;object-fit:contain;display:block}
+.ttl{text-align:center;font-weight:800;padding:3px 8px;font-size:1.02em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nm{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:6px 10px;font-weight:800;white-space:nowrap;border-top:2px solid var(--bc)}
+.nm>span:first-child{flex:1;display:flex;align-items:flex-end;gap:6px}.fl{flex:1;border-bottom:1.5px dotted var(--bc);height:1.1em}
+.dot{display:inline-block;min-width:60px;border-bottom:1.5px dotted var(--bc);text-align:center;font-weight:700}
+.act{margin-top:14px;font-weight:800;font-size:1.05em}
+.act u{text-underline-offset:4px}
+.cnt{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ws{display:grid;direction:rtl;border:2px solid var(--bc)}
+.ws div{display:flex;align-items:center;justify-content:center;font-weight:700;border:.5px solid #bbb;font-size:calc(var(--cs)*.52);line-height:1}
+.ws div.k{background:#cfe8d8;border-color:#3a8a5b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wl{border:1.5px solid var(--bc);border-radius:10px;padding:8px 12px;width:100%;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-weight:700}
+.wl b{font-weight:800}
+.cw{border-collapse:collapse;direction:rtl}
+.cw td{width:var(--cs);height:var(--cs);padding:0;text-align:center;vertical-align:middle;position:relative;font-weight:800;font-size:calc(var(--cs)*.55);line-height:1}
+.cw td.f{border:1.5px solid var(--bc)}
+.cw td i{position:absolute;top:1px;right:3px;font-style:normal;font-size:calc(var(--cs)*.3);font-weight:700;color:#333}
+.cls{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;width:100%;font-size:.95em}
+.cls h5{margin:0 0 3px;font-size:1em;text-decoration:underline;text-underline-offset:3px}
+.cls p{margin:0 0 2px}
+.sc{display:flex;flex-direction:column;gap:8px;width:100%}
+.sr{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bc);border-radius:10px;padding:6px 10px;break-inside:avoid}
+.sr .n{font-weight:800;min-width:24px}
+.lt{display:flex;gap:5px;direction:rtl}
+.lt span{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--bc);border-radius:6px;font-weight:800;font-size:1.1em;background:#f4f4f4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ans{flex:1;border-bottom:1.5px dotted var(--bc);height:1.6em;text-align:center;font-weight:800;color:#0a5a2c;min-width:60px}
+.hn{font-size:.85em;color:#444}
+.bank{border:1.5px solid var(--bc);border-radius:10px;padding:8px 12px;width:100%;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-weight:800}
+.fb{display:flex;flex-direction:column;gap:8px;width:100%}
+.fb p{margin:0;border-bottom:1px solid #ddd;padding-bottom:6px;line-height:2}
+.fb .n{font-weight:800}
+.bl{display:inline-block;min-width:90px;border-bottom:1.5px dotted var(--bc);text-align:center;font-weight:800;color:#0a5a2c}
+.ft{margin-top:auto;padding-top:14px;font-size:.92em}
+.ft .a{font-weight:700;border-top:2px solid var(--bc);padding-top:4px;display:flex;justify-content:space-between;gap:10px}
+.keytag{background:#000;color:#fff;text-align:center;font-weight:800;padding:2px 8px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:99px;padding:2px 10px;font-size:.9rem;cursor:pointer;background:var(--bg)}.chip input{width:auto;margin:0}.chip small{color:var(--muted)}
+.msg{color:#a33;font-size:.85em;text-align:center}
+@media print{@page{size:A4;margin:0}body{background:#fff}.top,.panel{display:none}.app{display:block;padding:0;max-width:none}.stage{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>مولّد ورقة العمل</h1><p>اكتب كلمات الدرس فتحصل على ورقة نشاط جاهزة للطباعة، مع نسخة المعلمة بالحل.</p></header>
+<main class="app">
+<section class="panel">
+<fieldset><legend>نوع الورقة</legend>
+<select id="type"><option value="ws">بحث عن الكلمات</option><option value="cw">كلمات متقاطعة</option><option value="sc">رتّب الحروف</option><option value="fb">أكمل الفراغ (مع بنك كلمات)</option></select>
+<div id="o_ws">
+<label>الكلمات (كلمة في كل سطر)</label><textarea id="w_ws" placeholder="الشمس&#10;القمر&#10;النجوم&#10;الكوكب"></textarea>
+<div class="two"><div><label>المستوى</label><select id="lvl"><option value="1">سهل: أفقي ورأسي</option><option value="2">متوسط: مع المائل</option></select></div><div><label>حجم الشبكة</label><select id="gsz"><option value="0">تلقائي</option><option>10</option><option>12</option><option>14</option><option>16</option></select></div></div>
+</div>
+<div id="o_cw"><label>الكلمات مع تلميحاتها (سطر لكل كلمة: الكلمة : التلميح)</label><textarea id="w_cw" placeholder="الشمس : نجم يعطينا الضوء والدفء&#10;القمر : يظهر في السماء ليلًا&#10;الأرض : الكوكب الذي نعيش عليه"></textarea></div>
+<div id="o_sc"><label>الكلمات (سطر لكل كلمة، ويمكن إضافة تلميح بعد النقطتين)</label><textarea id="w_sc" placeholder="الشمس : نجم&#10;القمر&#10;الكوكب"></textarea></div>
+<div id="o_fb"><label>الجمل: ضع الكلمة المطلوب إخفاؤها بين [ ]</label><textarea id="w_fb" placeholder="تدور الأرض حول [الشمس]&#10;يظهر [القمر] في الليل"></textarea></div>
+<details id="srcd" style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:700">اقتراح الكلمات من نص الدرس</summary>
+<label>الصقي فقرة من الدرس</label><textarea id="src" style="min-height:90px" placeholder="الصق هنا فقرة من الكتاب أو من تحضيرك"></textarea>
+<button type="button" id="sugg" class="del" style="width:100%;margin-top:6px;padding:6px">اقترح الكلمات المهمة</button>
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto"></div>
+<div id="sact" style="display:none;margin-top:8px"><button type="button" id="sall" class="del">تحديد الكل</button> <button type="button" id="snone" class="del">إلغاء التحديد</button><button type="button" class="main" id="sadd" style="margin-top:6px">أضف المحدد إلى الورقة</button></div>
+<p class="hint" id="sm"></p></details>
+<button type="button" class="del" id="regen" style="width:100%;margin-top:8px">إعادة ترتيب عشوائي جديد</button>
+<p class="hint" id="gm"></p>
+<label class="ck"><input type="checkbox" id="key"> نسخة المعلمة (مع الحل)</label>
+</fieldset>
+<fieldset><legend>بيانات الورقة (تُحفظ في متصفحك)</legend>
+<label>عنوان الدرس أو النشاط (اختياري)</label><input id="les" placeholder="مثال: النظام الشمسي">
+<label>تعليمات السؤال (اتركها فارغة للصيغة الجاهزة)</label><textarea id="ins" style="min-height:56px"></textarea>
+<label>الإدارة العامة للتعليم</label><input id="dept">
+<label>اسم المدرسة</label><input id="school">
+<div class="two"><div><label>الصيغة</label><select id="gv"><option value="f">مؤنث</option><option value="m">مذكر</option></select></div><div><label>لون شريط العنوان</label><select id="tcol"><option value="g">رمادي</option><option value="gr">أخضر</option><option value="k">أسود</option></select></div></div>
+<div class="two"><div><label>المادة</label><input id="subj"></div><div><label>الصف</label><input id="cls" placeholder="الثاني متوسط"></div></div>
+<label>الفصل / الشعبة (اختياري)</label><input id="sect" placeholder="مثال: 3 / 2">
+<label>اسم المعلم / المعلمة (اختياري)</label><input id="tch">
+<label>الشعار (اختياري)</label><input type="file" id="logoIn" accept="image/*">
+<button type="button" class="del" id="logoDel" style="width:100%;margin-top:6px">إزالة الشعار</button>
+<p class="hint">يُستخدم الشعار المحفوظ في بقية النماذج إن وُجد. لا يتضمن الموقع أي شعار حكومي.</p>
+</fieldset>
+<button class="main" id="pdf" type="button">حفظ PDF</button>
+<p class="hint" id="pm"></p>
+</section>
+<section class="stage"><article class="sheet" id="sheet"></article></section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+function sto(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var AD=function(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})};
+var META=["type","w_ws","w_cw","w_sc","w_fb","lvl","gsz","key","les","ins","dept","school","gv","tcol","subj","cls","sect","tch"];
+var logo=sto("rpt_logo")||null,SEED=1,MSG="";
+var D={};try{D=JSON.parse(sto("ws1")||"{}")}catch(e){}
+META.forEach(function(k){if(D[k]!==undefined&&D[k]!==null){if($(k).type==="checkbox")$(k).checked=!!D[k];else $(k).value=D[k]}});
+if(D.seed)SEED=D.seed;
+if(!$("dept").value)$("dept").value="الإدارة العامة للتعليم بمنطقة الرياض";
+function save(){var o={seed:SEED};META.forEach(function(k){o[k]=$(k).type==="checkbox"?$(k).checked:$(k).value});sto("ws1",JSON.stringify(o))}
+function rng(s){var a=s|0;return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){for(var i=arr.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=arr[i];arr[i]=arr[j];arr[j]=x}return arr}
+function norm(w){return Array.from(String(w).replace(/[\u064B-\u065F\u0670\u0640\s]/g,""))}
+function lines(id){return $(id).value.split(/\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function split2(l){var i=l.search(/[:：]/);return i<0?[l,""]:[l.slice(0,i).trim(),l.slice(i+1).trim()]}
+var F=function(){return $("gv").value==="f"};
+function BC(){return $("tcol").value==="gr"?"1B7F5C":"000000"}
+function TC(){return{g:["D9D9D9","000000"],gr:["1B7F5C","FFFFFF"],k:["000000","FFFFFF"]}[$("tcol").value]||["D9D9D9","000000"]}
+var TN={ws:"بحث عن الكلمات",cw:"كلمات متقاطعة",sc:"رتّب الحروف",fb:"أكمل الفراغ"};
+function defIns(t){var f=F();return t==="ws"?(f?"ابحثي":"ابحث")+" عن الكلمات الآتية في الشبكة و"+(f?"ضعي":"ضع")+" دائرة حولها (أفقيًا أو رأسيًا"+($("lvl").value==="2"?" أو مائلًا":"")+"):":t==="cw"?(f?"أكملي":"أكمل")+" الكلمات المتقاطعة بحسب التلميحات:":t==="sc"?(f?"رتّبي":"رتّب")+" الحروف المبعثرة "+(f?"لتكوّني":"لتكوّن")+" كلمة صحيحة:":(f?"اختاري":"اختر")+" الكلمة المناسبة من الإطار و"+(f?"أكملي":"أكمل")+" الفراغ:"}
+/* بحث عن الكلمات */
+var FILL=Array.from("اللمنوهيبرتعكسدفقحجشصزطخثذضغأ");
+function mkWS(){var ws=lines("w_ws").map(norm).filter(function(a){return a.length>1}),dirs=$("lvl").value==="2"?[[0,1],[1,0],[1,1],[1,-1]]:[[0,1],[1,0]],msg="";
+if(!ws.length)return null;
+var L=ws.reduce(function(a,w){return Math.max(a,w.length)},0),tl=ws.reduce(function(a,w){return a+w.length},0),N=Math.max(10,L,Math.ceil(Math.sqrt(tl*2.2))),want=+$("gsz").value;if(want)N=Math.max(want,L);N=Math.min(N,16);
+if(L>N){return{err:"أطول كلمة ("+AD(L)+" حرفًا) أكبر من الشبكة. اختصرها."}}
+var r=rng(SEED*977+ws.length),G=[],hit={},miss=[];
+for(var i=0;i<N*N;i++)G.push("");
+var ord=ws.map(function(w,i){return i}).sort(function(a,b){return ws[b].length-ws[a].length});
+ord.forEach(function(wi){var w=ws[wi],ok=false;
+for(var t=0;t<400&&!ok;t++){var d=dirs[Math.floor(r()*dirs.length)],r0=Math.floor(r()*N),c0=Math.floor(r()*N),er=r0+d[0]*(w.length-1),ec=c0+d[1]*(w.length-1);
+if(er<0||er>=N||ec<0||ec>=N)continue;var good=true;
+for(var k=0;k<w.length;k++){var g=G[(r0+d[0]*k)*N+c0+d[1]*k];if(g&&g!==w[k]){good=false;break}}
+if(!good)continue;
+for(var k=0;k<w.length;k++){var p=(r0+d[0]*k)*N+c0+d[1]*k;G[p]=w[k];hit[p]=1}ok=true}
+if(!ok)miss.push(w.join(""))});
+for(var i=0;i<N*N;i++)if(!G[i])G[i]=FILL[Math.floor(r()*FILL.length)];
+return{N:N,G:G,hit:hit,words:ws.map(function(w){return w.join("")}),miss:miss}}
+function htmlWS(key){var o=mkWS();if(!o)return'<p class="msg">اكتب كلمات الدرس في الخانة الجانبية لتظهر الشبكة.</p>';if(o.err)return'<p class="msg">'+esc(o.err)+"</p>";
+var cs=Math.min(36,Math.floor(560/o.N)),h='<div class="ws" style="--cs:'+cs+'px;grid-template-columns:repeat('+o.N+','+cs+'px);grid-auto-rows:'+cs+'px">';
+o.G.forEach(function(c,i){h+="<div"+(key&&o.hit[i]?' class="k"':"")+">"+esc(c)+"</div>"});h+="</div>";
+if(o.miss.length)MSG="تعذّر وضع: "+o.miss.join("، ")+". جرّب «إعادة ترتيب» أو شبكة أكبر.";
+return h+'<div class="wl">'+o.words.map(function(w){return"<span>"+esc(w)+"</span>"}).join("")+"</div>"}
+/* كلمات متقاطعة */
+function mkCW(){var it=lines("w_cw").map(function(l,i){var p=split2(l);return{w:norm(p[0]),clue:p[1]}}).filter(function(x){return x.w.length>1});if(!it.length)return null;
+it.sort(function(a,b){return b.w.length-a.w.length});
+var G={},P=[],left=it.slice();
+var gk=function(r,c){return G[r+","+c]};
+function can(w,r,c,d){var dr=d,dc=1-d,len=w.length,cr=0;
+if(gk(r-dr,c-dc)||gk(r+dr*len,c+dc*len))return-1;
+for(var i=0;i<len;i++){var rr=r+dr*i,cc=c+dc*i,cur=gk(rr,cc);
+if(cur){if(cur.ch!==w[i]||cur.d[d])return-1;cr++}
+else{if(d===0){if(gk(rr-1,cc)||gk(rr+1,cc))return-1}else{if(gk(rr,cc-1)||gk(rr,cc+1))return-1}}}
+return cr}
+function put(x,r,c,d){var dr=d,dc=1-d;for(var i=0;i<x.w.length;i++){var k=(r+dr*i)+","+(c+dc*i);if(!G[k])G[k]={ch:x.w[i],d:[0,0]};G[k].d[d]=1}P.push({x:x,r:r,c:c,d:d})}
+put(left.shift(),0,0,0);
+var prog=true;
+while(left.length&&prog){prog=false;
+for(var li=0;li<left.length;li++){var x=left[li],best=null;
+P.slice().forEach(function(p){for(var i=0;i<p.x.w.length;i++){var rr=p.r+p.d*i,cc=p.c+(1-p.d)*i;for(var j=0;j<x.w.length;j++){if(x.w[j]!==p.x.w[i])continue;var d=1-p.d,r0=rr-d*j,c0=cc-(1-d)*j,s=can(x.w,r0,c0,d);if(s>0&&(!best||s>best.s))best={r:r0,c:c0,d:d,s:s}}}});
+if(best){put(x,best.r,best.c,best.d);left.splice(li,1);prog=true;break}}}
+var mr=1e9,mc=1e9,Mr=-1e9,Mc=-1e9;Object.keys(G).forEach(function(k){var a=k.split(",");mr=Math.min(mr,+a[0]);Mr=Math.max(Mr,+a[0]);mc=Math.min(mc,+a[1]);Mc=Math.max(Mc,+a[1])});
+var starts={};P.forEach(function(p){p.r-=mr;p.c-=mc;starts[p.r+","+p.c]=1});
+var ks=Object.keys(starts).map(function(k){var a=k.split(",");return[+a[0],+a[1]]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}),num={};ks.forEach(function(k,i){num[k[0]+","+k[1]]=i+1});
+P.forEach(function(p){p.n=num[p.r+","+p.c]});
+var cells={};Object.keys(G).forEach(function(k){var a=k.split(",");cells[(a[0]-mr)+","+(a[1]-mc)]=G[k].ch});
+return{R:Mr-mr+1,C:Mc-mc+1,cells:cells,num:num,P:P,miss:left.map(function(x){return x.w.join("")})}}
+function htmlCW(key){var o=mkCW();if(!o)return'<p class="msg">اكتب الكلمات وتلميحاتها في الخانة الجانبية لتظهر الشبكة.</p>';
+var cs=Math.min(36,Math.floor(540/Math.max(o.R,o.C))),h='<table class="cw" style="--cs:'+cs+'px">';
+for(var r=0;r<o.R;r++){h+="<tr>";for(var c=0;c<o.C;c++){var k=r+","+c,ch=o.cells[k];h+=ch?'<td class="f">'+(o.num[k]?"<i>"+AD(o.num[k])+"</i>":"")+(key?esc(ch):"")+"</td>":"<td></td>"}h+="</tr>"}
+h+="</table>";
+var cl=function(d){return o.P.filter(function(p){return p.d===d}).sort(function(a,b){return a.n-b.n}).map(function(p){return"<p><b>"+AD(p.n)+"-</b> "+esc(p.x.clue||"(بدون تلميح)")+" <span class=\"hn\">("+AD(p.x.w.length)+" حروف)</span></p>"}).join("")};
+h+='<div class="cls"><div><h5>أفقيًا</h5>'+cl(0)+'</div><div><h5>رأسيًا</h5>'+cl(1)+"</div></div>";
+if(o.miss.length)MSG="تعذّر وضع: "+o.miss.join("، ")+" (لا تشترك بحرف مع بقية الكلمات).";
+return h}
+/* رتب الحروف */
+function htmlSC(key){var it=lines("w_sc").map(function(l){var p=split2(l);return{w:norm(p[0]),h:p[1]}}).filter(function(x){return x.w.length>1});if(!it.length)return'<p class="msg">اكتب الكلمات في الخانة الجانبية لتظهر الورقة.</p>';
+var r=rng(SEED*131+it.length);
+return'<div class="sc">'+it.map(function(x,i){var s=x.w.slice(),t=0;do{shuf(s,r);t++}while(t<12&&s.join("")===x.w.join(""));
+return'<div class="sr"><span class="n">'+AD(i+1)+'-</span><div class="lt">'+s.map(function(c){return"<span>"+esc(c)+"</span>"}).join("")+'</div><span class="ans">'+(key?esc(x.w.join("")):"")+"</span>"+(x.h?'<span class="hn">('+esc(x.h)+")</span>":"")+"</div>"}).join("")+"</div>"}
+/* أكمل الفراغ */
+function htmlFB(key){var bank=[],rows=[];lines("w_fb").forEach(function(l){if(!/\[[^\]]+\]/.test(l))return;rows.push(l.replace(/\[([^\]]+)\]/g,function(m,w){bank.push(w.trim());return"\u0001"+w.trim()+"\u0002"}))});
+if(!rows.length)return'<p class="msg">اكتب جملًا وضع الكلمة المخفية بين [ ] لتظهر الورقة.</p>';
+var r=rng(SEED*53+bank.length),b=shuf(bank.slice(),r);
+return'<div class="bank">'+b.map(function(w){return"<span>"+esc(w)+"</span>"}).join("")+'</div><div class="fb">'+rows.map(function(l,i){return'<p><span class="n">'+AD(i+1)+"-</span> "+esc(l).replace(/\u0001([^\u0002]*)\u0002/g,function(m,w){return'<span class="bl">'+(key?w:"&nbsp;")+"</span>"})+"</p>"}).join("")+"</div>"}
+function render(){save();MSG="";var f=F(),t=$("type").value,key=$("key").checked,v=function(i){return $(i).value.trim()};
+["ws","cw","sc","fb"].forEach(function(k){$("o_"+k).style.display=k===t?"block":"none"});
+var body=t==="ws"?htmlWS(key):t==="cw"?htmlCW(key):t==="sc"?htmlSC(key):htmlFB(key);
+var parts=["ورقة عمل",v("subj")?"لمادة "+v("subj"):"",v("les")?"("+v("les")+")":""].filter(Boolean);
+var sh=$("sheet");sh.style.setProperty("--bc","#"+BC());
+sh.innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" "))+'</div><div class="nm"><span>اسم '+(f?"الطالبة":"الطالب")+' رباعيًا: <span class="fl"></span></span><span>الصف: <b class="dot">'+esc(AD(v("cls")))+'</b> الفصل: <b class="dot">'+esc(AD(v("sect")))+"</b></span></div></div>"+
+(key?'<div class="keytag">نسخة المعلمة — بالحل</div>':"")+
+'<div class="act">النشاط: '+esc(TN[t])+" — "+esc(v("ins")||defIns(t))+'</div><div class="cnt">'+body+'</div><div class="ft"><div class="a"><span>تمنياتنا '+(f?"لكنّ":"لكم")+' بالتوفيق</span><span>'+(v("tch")?(f?"معلمة":"معلم")+" المادة: "+esc(v("tch")):"")+"</span></div></div>";
+$("gm").textContent=MSG}
+META.forEach(function(k){$(k).addEventListener("input",render);$(k).addEventListener("change",render)});
+$("regen").onclick=function(){SEED++;render()};
+$("logoIn").onchange=function(e){var fl=e.target.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);logo=c.toDataURL("image/png");sto("rpt_logo",logo);render()};im.src=r.result};r.readAsDataURL(fl)};
+$("logoDel").onclick=function(){logo=null;$("logoIn").value="";try{localStorage.removeItem("rpt_logo")}catch(e){}render()};
+function fname(){return("ورقة عمل "+TN[$("type").value]+($("subj").value.trim()?" "+$("subj").value.trim():"")+($("les").value.trim()?" - "+$("les").value.trim():"")+($("key").checked?" - نسخة المعلمة":"")).replace(/[\\\/:*?"<>|]/g,"-")}
+$("pdf").onclick=async function(){var b=$("pdf"),old=b.textContent,m=$("pm"),sh=$("sheet");m.textContent="";
+if(!window.html2canvas||!window.jspdf){m.textContent="تعذّر تحميل مكتبة الحفظ. تأكد من اتصالك بالإنترنت أو استخدم الطباعة.";return}
+b.disabled=true;b.textContent="جارٍ إنشاء الملف…";
+try{var sc0=Math.min(3,Math.sqrt(12e6/(sh.offsetWidth*sh.offsetHeight)));
+var cv=await html2canvas(sh,{scale:sc0,backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){var s=d.getElementById("sheet");s.style.boxShadow="none";var w=d.createTreeWalker(s,4),n,L=[];while(n=w.nextNode())L.push(n);L.forEach(function(t){t.nodeValue=t.nodeValue.replace(/([\u0600-\u06FF])([0-9\u0660-\u0669])/g,"$1\u200A$2").replace(/([0-9\u0660-\u0669])([\u0600-\u06FF])/g,"$1\u200A$2")})}});
+var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),pw=210,ph=297,hh=cv.height*pw/cv.width,k=hh>ph?ph/hh:1;
+pdf.addImage(cv.toDataURL("image/jpeg",.95),"JPEG",pw*(1-k)/2,0,pw*k,hh*k);
+var a=document.createElement("a");a.href=URL.createObjectURL(pdf.output("blob"));a.download=fname()+".pdf";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);m.textContent="تم تجهيز الملف."}
+catch(e){m.textContent="تعذّر إنشاء الملف تلقائيًا. استخدم الطباعة ثم اختر «حفظ بصيغة PDF»."}
+finally{b.disabled=false;b.textContent=old}};
+(function(){if(location.pathname.indexOf("/demo")===0)return;fetch("/api/profile",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||!d.saved)return;var M={dept:d.dept,school:d.school,gv:d.gv,tch:d.teacher};for(var k in M){if(M[k]&&$(k)&&!D[k])$(k).value=M[k]}render()}).catch(function(){})})();
+/* اقتراح الكلمات من النص */
+var STOP=new Set("من في على إلى الى عن أن ان إن التي الذي الذين اللذان هذا هذه ذلك تلك هؤلاء كان كانت يكون تكون قد لا ما هو هي هم هن مع بعد قبل كل بين حتى أو ثم لكن عند إذا اذا لقد كما أي أيضا ايضا فقط عليه عليها له لها لهم منه منها فيه فيها به بها أنه أنها حيث عندما بعض غير نحو وقد وهو وهي ولا وما وإن وأن ذات يمكن يتم تم يعد تعد هناك هنا جدا كثير كبير صغير عدة أحد إحدى اثنان حول ضمن خلال أمام لدى سوف ليس ليست كلها جميع جميعا".split(" "));
+var CAND=[];
+function suggest(){var tx=$("src").value.replace(/[\u064B-\u065F\u0670\u0640]/g,""),map={},sents=tx.split(/[.؟!؛\n]+/).map(function(x){return x.trim()}).filter(Boolean);
+sents.forEach(function(se){(se.match(/[\u0621-\u064A]+/g)||[]).forEach(function(t){var pre="",base=t;if(/^[وف]ال/.test(t)&&t.length>5){pre=t[0];base=t.slice(1)}var kb=base.replace(/^ال/,"");if(kb.length<3||kb.length>9||STOP.has(base)||STOP.has(kb)||STOP.has(t))return;var o=map[kb];if(!o)o=map[kb]={n:0,w:base,k:kb,se:se,t:t,pre:pre};o.n++});});
+CAND=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){var x=/^ال/.test(a.w)?1:0,y=/^ال/.test(b.w)?1:0;return y-x||b.n-a.n||b.k.length-a.k.length}).slice(0,30);
+$("chips").innerHTML=CAND.map(function(o,i){return'<label class="chip"><input type="checkbox" data-i="'+i+'"'+(i<8?" checked":"")+'>'+esc(o.w)+(o.n>1?" <small>"+AD(o.n)+"</small>":"")+"</label>"}).join("");
+$("sact").style.display=CAND.length?"block":"none";$("sm").textContent=CAND.length?"اختاري الكلمات التي تريدينها ثم اضغطي «أضف المحدد». الرقم الصغير عدد تكرار الكلمة في النص.":"لم أجد كلمات مناسبة. الصقي نصًا أطول."}
+function maskSent(o,rep){var re=new RegExp("(^|[^\\u0621-\\u064A])"+o.t+"(?![\\u0621-\\u064A])");return o.se.replace(re,function(m,p){return p+rep})}
+function addSel(){var ty=$("type").value,id="w_"+ty,ta=$(id),have=ta.value,add=[];
+Array.prototype.forEach.call($("chips").querySelectorAll("input:checked"),function(c){var o=CAND[+c.dataset.i];if(!o)return;
+if(have.indexOf(o.w)>-1)return;
+if(ty==="ws"||ty==="sc")add.push(o.w);
+else if(ty==="cw")add.push(o.w+" : "+maskSent(o,o.pre+"_____"));
+else add.push(maskSent(o,o.pre+"["+o.w+"]"))});
+if(!add.length){$("sm").textContent="لا توجد كلمات جديدة لإضافتها.";return}
+ta.value=(have.trim()?have.replace(/\n*$/,"\n"):"")+add.join("\n");render();$("sm").textContent="أضفت "+AD(add.length)+" إلى الورقة."}
+$("sugg").onclick=suggest;$("sadd").onclick=addSel;
+$("sall").onclick=function(){Array.prototype.forEach.call($("chips").querySelectorAll("input"),function(c){c.checked=true})};
+$("snone").onclick=function(){Array.prototype.forEach.call($("chips").querySelectorAll("input"),function(c){c.checked=false})};
+render();
+</script>
+<script src="vendor/prof.js?v=1"></script>
+</body>
+</html>
