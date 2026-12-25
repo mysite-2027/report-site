@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:"Tajawal","Sego
 .card{background:var(--surface);border:2px solid var(--navy);border-radius:18px;padding:6px 20px 18px;margin-top:16px}
 h2{color:var(--green);font-size:1.15rem;margin:16px 0 6px}
 ul,ol{margin:6px 0;padding-inline-start:22px}li{margin:4px 0}
-.plans{display:grid;grid-template-columns:minmax(0,320px);justify-content:center;gap:12px;margin-top:10px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,260px));justify-content:center;gap:12px;margin-top:10px}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
 .plan{cursor:default}
 .agree{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-weight:500;font-size:.92rem;cursor:pointer}
@@ -62,7 +62,7 @@ input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 <p style="text-align:center;margin:0 0 14px"><a href="/demo" style="display:inline-block;background:#17445a;color:#fff;border-radius:10px;padding:11px 22px;font-weight:700;text-decoration:none">شاهد النماذج وجرّب «تحليل الدرجات» مجانًا</a></p>
 <div class="tabs" id="tabs" hidden>
   <button type="button" class="tab" id="tabTrial">جرّب مجانًا<small>3 أيام بدون دفع</small></button>
-  <button type="button" class="tab" id="tabSub">اشترك الآن<small>اشتراك شهري</small></button>
+  <button type="button" class="tab" id="tabSub">اشترك الآن<small>اختر مدة اشتراكك</small></button>
 </div>
 
 <section class="card">
@@ -72,7 +72,7 @@ input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 <li>تعبئة سريعة وحفظ بصيغة PDF أو Word (قابل للتعديل) وطباعة بتنسيق جاهز.</li>
 <li>تتم معالجة بياناتك داخل متصفحك، ولا نحتفظ بأسماء الطلاب ولا بدرجاتهم.</li>
 </ul>
-<div id="plansWrap"><h2 style="margin-top:14px;text-align:center">الاشتراك الشهري</h2>
+<div id="plansWrap"><h2 style="margin-top:14px;text-align:center">اختر مدة الاشتراك</h2>
 <div class="plans" id="plans"></div></div>
 <p class="note" id="trialInfo" hidden>التجربة المجانية: <b>3 أيام</b> بكامل النماذج، ويُحفظ ما تنتجه <b>بعلامة مائية «نسخة تجريبية»</b>، على <b>جهاز واحد</b>، ومرة واحدة لكل بريد. بعدها تستطيع الاشتراك إن أعجبتك. لا نطلب منك أي بيانات دفع.</p>
 </section>
@@ -135,6 +135,7 @@ input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 <script>
 // ===== عدّل هذه القيم فقط، واترك الفارغ لإخفائه =====
 var PLANS=[
+  {id:"m6",name:"6 أشهر",price:"29 ريالًا",old:"39 ريالًا",note:"180 يومًا<br>بما يعادل 4.83 ريالات شهريًا"},
   {id:"m1",name:"شهر واحد",price:"9.90 ريالًا",old:"15 ريالًا",tag:"عرض حاليًا",note:"30 يومًا"}
 ];
 var BANK_NAME="مصرف الراجحي";                    // اسم البنك
