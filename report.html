@@ -180,7 +180,7 @@ var T={ex:f?"المنفّذة":"المنفّذ",ta:f?"المستهدفات":"ا�
 var KK="برنامج",KN={"برنامج":{n:"البرنامج",a:"برنامج"},"استراتيجية":{n:"الاستراتيجية",a:"استراتيجية"},"نشاط":{n:"النشاط",a:"نشاط"},"إذاعة مدرسية":{n:"الإذاعة المدرسية",a:"إذاعة مدرسية"}}[KK];
 var goals=v("goals").split("\n").map(function(s){return s.trim()}).filter(Boolean);
 var tr=rows.filter(function(r){return r.c||r.n||r.m}).map(function(r){return "<tr><td>"+esc(r.c)+"</td><td>"+esc(r.s)+"</td><td>"+esc(r.n)+"</td><td>"+esc(r.m)+"</td></tr>"}).join("");
-var have=imgs.filter(Boolean),ev=(have.length?have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}):imgs.map(function(d,i){return "<div>الشاهد "+(i+1)+"</div>"})).join("");
+var have=imgs.filter(Boolean),ev=have.map(function(d){return "<div><img alt=\"\" src=\""+d+"\"></div>"}).join("");
 $("sheet").innerHTML=
 '<div class="sh-head"><div class="tx">'+esc(v("dept")||"الإدارة العامة للتعليم بمنطقة الرياض")+"<span>"+esc(v("school")||"اسم المدرسة")+'</span></div><div>'+(L?'<img alt="" src="'+L+'">':"")+"</div></div>"+
 '<div class="bar">'+esc(v("pname"))+"</div>"+
@@ -188,7 +188,7 @@ $("sheet").innerHTML=
 '<div class="sec"><h3>الهدف العام</h3><p>'+esc(v("goal")||"—")+"</p></div>"+
 '<div class="sec"><h3>الأهداف التفصيلية</h3>'+(goals.length?goals.map(function(g,i){return '<div class="g"><b>'+(i+1)+'-</b><span>'+esc(g)+"</span></div>"}).join(""):"<p>—</p>")+"</div>"+
 (tr?'<div class="sec"><h3>أداة قياس أثر '+KN.n+':</h3><p style="margin-bottom:6px">تهدف هذه الأداة إلى قياس أثر '+KN.a+' من خلال المعايير المحددة لل'+KN.n.slice(2)+'.</p><table class="imp"><tr><th>المعيار</th><th>حالة التحقق</th><th>ملاحظات</th><th>طريقة قياس الأثر</th></tr>'+tr+"</table></div>":"")+
-'<div class="sec"><h3>الشواهد</h3><div class="ev">'+ev+"</div></div>"+
+(ev?'<div class="sec"><h3>الشواهد</h3><div class="ev">'+ev+"</div></div>":"")+
 '<div class="sig'+(stampOn?"":" nost")+'"><div><b>'+T.ex+"</b>"+esc(v("teacher")||"")+'</div>'+(stampOn?'<div><b>الختم</b><div class="st">'+(stamp?'<img alt="" src="'+stamp+'">':"")+'</div></div>':"")+'<div><b>'+T.role+"</b>"+esc(v("principal")||"")+'</div></div><div class="band"></div>'
 }
 function drawRows(){
