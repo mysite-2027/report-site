@@ -78,7 +78,7 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>مولّد ورقة العمل</h1><p>اكتب كلمات الدرس فتحصل على ورقة نشاط جاهزة للطباعة، مع نسخة المعلمة بالحل.</p></header>
+<header class="top"><a href="index.html">← الصفحة الرئيسية</a><h1>مولّد ورقة العمل</h1><p>اكتب كلمات الدرس فتحصل على ورقة نشاط جاهزة للطباعة، مع نسخة الحل.</p></header>
 <main class="app">
 <section class="panel">
 <fieldset><legend>نوع الورقة</legend>
@@ -92,17 +92,18 @@ button.del{border-color:var(--border);color:var(--muted);padding:3px 10px;font-s
 <div id="o_sc"><label>الكلمات (سطر لكل كلمة، ويمكن إضافة تلميح بعد النقطتين)</label><textarea id="w_sc" placeholder="الشمس : نجم&#10;القمر&#10;الكوكب"></textarea></div>
 <div id="o_fb"><label>الجمل: ضع الكلمة المطلوب إخفاؤها بين [ ]</label><textarea id="w_fb" placeholder="تدور الأرض حول [الشمس]&#10;يظهر [القمر] في الليل"></textarea></div>
 <details id="srcd" style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent);font-weight:700">اقتراح الكلمات من نص الدرس</summary>
-<label>الصقي فقرة من الدرس</label><textarea id="src" style="min-height:90px" placeholder="الصق هنا فقرة من الكتاب أو من تحضيرك"></textarea>
+<label id="srcL">الصقي فقرة من الدرس</label><textarea id="src" style="min-height:90px" placeholder="الصق هنا فقرة من الكتاب أو من تحضيرك"></textarea>
 <button type="button" id="sugg" class="del" style="width:100%;margin-top:6px;padding:6px">اقترح الكلمات المهمة</button>
 <div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:150px;overflow:auto"></div>
 <div id="sact" style="display:none;margin-top:8px"><button type="button" id="sall" class="del">تحديد الكل</button> <button type="button" id="snone" class="del">إلغاء التحديد</button><button type="button" class="main" id="sadd" style="margin-top:6px">أضف المحدد إلى الورقة</button></div>
 <p class="hint" id="sm"></p></details>
 <button type="button" class="del" id="regen" style="width:100%;margin-top:8px">إعادة ترتيب عشوائي جديد</button>
 <p class="hint" id="gm"></p>
-<label class="ck"><input type="checkbox" id="key"> نسخة المعلمة (مع الحل)</label>
+<label class="ck"><input type="checkbox" id="key"> <span id="keyT">نسخة المعلمة (مع الحل)</span></label>
 </fieldset>
 <fieldset><legend>بيانات الورقة (تُحفظ في متصفحك)</legend>
-<label>عنوان الدرس أو النشاط (اختياري)</label><input id="les" placeholder="مثال: النظام الشمسي">
+<label>اسم الدرس (اختياري)</label><input id="les" placeholder="مثال: النظام الشمسي">
+<p class="hint" id="lesH">يظهر في عنوان الورقة بعد اسم المادة. اتركيه فارغًا فيُحذف من الورقة.</p>
 <label>تعليمات السؤال (اتركها فارغة للصيغة الجاهزة)</label><textarea id="ins" style="min-height:56px"></textarea>
 <label>الإدارة العامة للتعليم</label><input id="dept">
 <label>اسم المدرسة</label><input id="school">
@@ -210,13 +211,13 @@ if(!rows.length)return'<p class="msg">اكتب جملًا وضع الكلمة ا
 var r=rng(SEED*53+bank.length),b=shuf(bank.slice(),r);
 return'<div class="bank">'+b.map(function(w){return"<span>"+esc(w)+"</span>"}).join("")+'</div><div class="fb">'+rows.map(function(l,i){return'<p><span class="n">'+AD(i+1)+"-</span> "+esc(l).replace(/\u0001([^\u0002]*)\u0002/g,function(m,w){return'<span class="bl">'+(key?w:"&nbsp;")+"</span>"})+"</p>"}).join("")+"</div>"}
 function nmL(f){if($("who").value==="g")return'أسماء أعضاء المجموعة: <span class="fl"></span>';return"اسم "+(f?"الطالبة":"الطالب")+' رباعيًا: <span class="fl"></span>'}
-function render(){save();$("who").options[0].textContent=F()?"اسم الطالبة":"اسم الطالب";MSG="";var f=F(),t=$("type").value,key=$("key").checked,v=function(i){return $(i).value.trim()};
+function render(){save();(function(){var f=F();$("srcL").textContent=f?"الصقي فقرة من الدرس":"الصق فقرة من الدرس";$("keyT").textContent=f?"نسخة المعلمة (مع الحل)":"نسخة المعلم (مع الحل)";$("lesH").textContent="يظهر في عنوان الورقة بعد اسم المادة. "+(f?"اتركيه":"اتركه")+" فارغًا فيُحذف من الورقة."})();$("who").options[0].textContent=F()?"اسم الطالبة":"اسم الطالب";MSG="";var f=F(),t=$("type").value,key=$("key").checked,v=function(i){return $(i).value.trim()};
 ["ws","cw","sc","fb"].forEach(function(k){$("o_"+k).style.display=k===t?"block":"none"});
 var body=t==="ws"?htmlWS(key):t==="cw"?htmlCW(key):t==="sc"?htmlSC(key):htmlFB(key);
-var parts=["ورقة عمل",v("subj")?"لمادة "+v("subj"):"",v("les")?"("+v("les")+")":""].filter(Boolean);
+var parts=["ورقة عمل",v("subj")?"لمادة "+v("subj"):"",v("les")?"— الدرس: "+v("les"):""].filter(Boolean);
 var sh=$("sheet");sh.style.setProperty("--bc","#"+BC());
 sh.innerHTML='<div class="box"><div class="hd"><div class="tx">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(v("dept")||"الإدارة العامة للتعليم")+"<br>"+esc(v("school")||"اسم المدرسة")+"</div><div>"+(logo?'<img alt="" src="'+logo+'">':"")+'</div></div><div class="ttl" style="background:#'+TC()[0]+';color:#'+TC()[1]+'">'+esc(parts.join(" "))+'</div><div class="nm"><span>'+nmL(f)+'</span><span>الصف: <b class="dot">'+esc(AD(v("cls")))+'</b> الفصل: <b class="dot">'+esc(AD(v("sect")))+"</b></span></div>"+($("who").value==="g"?'<div class="nm" style="visibility:visible"><span><span style="visibility:hidden">أسماء أعضاء المجموعة: </span><span class="fl"></span></span><span style="visibility:hidden">الصف: <b class="dot">'+esc(AD(v("cls")))+'</b> الفصل: <b class="dot">'+esc(AD(v("sect")))+"</b></span></div>":"")+"</div>"+
-(key?'<div class="keytag">نسخة المعلمة — بالحل</div>':"")+
+(key?'<div class="keytag">نسخة '+(f?"المعلمة":"المعلم")+' — بالحل</div>':"")+
 '<div class="act">النشاط: '+esc(TN[t])+" — "+esc(v("ins")||defIns(t))+'</div><div class="cnt">'+body+'</div><div class="ft"><div class="a"><span>تمنياتنا '+(f?"لكنّ":"لكم")+' بالتوفيق</span><span>'+(v("tch")?(f?"معلمة":"معلم")+" المادة: "+esc(v("tch")):"")+"</span></div></div>";
 $("gm").textContent=MSG}
 META.forEach(function(k){$(k).addEventListener("input",render);$(k).addEventListener("change",render)});
@@ -242,7 +243,7 @@ function suggest(){var tx=$("src").value.replace(/[\u064B-\u065F\u0670\u0640]/g,
 sents.forEach(function(se){(se.match(/[\u0621-\u064A]+/g)||[]).forEach(function(t){var pre="",base=t;if(/^[وف]ال/.test(t)&&t.length>5){pre=t[0];base=t.slice(1)}var kb=base.replace(/^ال/,"");if(kb.length<3||kb.length>9||STOP.has(base)||STOP.has(kb)||STOP.has(t))return;var o=map[kb];if(!o)o=map[kb]={n:0,w:base,k:kb,se:se,t:t,pre:pre};o.n++});});
 CAND=Object.keys(map).map(function(k){return map[k]}).sort(function(a,b){var x=/^ال/.test(a.w)?1:0,y=/^ال/.test(b.w)?1:0;return y-x||b.n-a.n||b.k.length-a.k.length}).slice(0,30);
 $("chips").innerHTML=CAND.map(function(o,i){return'<label class="chip"><input type="checkbox" data-i="'+i+'"'+(i<8?" checked":"")+'>'+esc(o.w)+(o.n>1?" <small>"+AD(o.n)+"</small>":"")+"</label>"}).join("");
-$("sact").style.display=CAND.length?"block":"none";$("sm").textContent=CAND.length?"اختاري الكلمات التي تريدينها ثم اضغطي «أضف المحدد». الرقم الصغير عدد تكرار الكلمة في النص.":"لم أجد كلمات مناسبة. الصقي نصًا أطول."}
+$("sact").style.display=CAND.length?"block":"none";$("sm").textContent=CAND.length?(F()?"اختاري الكلمات التي تريدينها ثم اضغطي":"اختر الكلمات التي تريدها ثم اضغط")+" «أضف المحدد». الرقم الصغير عدد تكرار الكلمة في النص.":"لم أجد كلمات مناسبة. "+(F()?"الصقي":"الصق")+" نصًا أطول."}
 function maskSent(o,rep){var re=new RegExp("(^|[^\\u0621-\\u064A])"+o.t+"(?![\\u0621-\\u064A])");return o.se.replace(re,function(m,p){return p+rep})}
 function addSel(){var ty=$("type").value,id="w_"+ty,ta=$(id),have=ta.value,add=[];
 Array.prototype.forEach.call($("chips").querySelectorAll("input:checked"),function(c){var o=CAND[+c.dataset.i];if(!o)return;
