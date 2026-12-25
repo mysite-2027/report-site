@@ -67,7 +67,7 @@ table.t td.n{text-align:right}
 .band{height:20px;margin:0 -14mm -12mm;background:linear-gradient(to bottom,var(--p) 65%,transparent 65%),linear-gradient(90deg,var(--b),var(--gr))}
 .sheet.al-r .info div{justify-content:flex-start;text-align:right}.sheet.al-r .sec h3,.sheet.al-r .sec p,.sheet.al-r .lst li,.sheet.al-r table.t td,.sheet.al-r table.v td,.sheet.al-r table.at td,.sheet.al-r table.at2 td{text-align:right}.sheet.al-r .g{justify-content:flex-start}.sheet.al-r .ev div{justify-content:flex-start}.sheet.al-r .ev img{object-position:right center}
 .sheet.al-c .sec h3,.sheet.al-c .sec p,.sheet.al-c .lst li,.sheet.al-c table.t td,.sheet.al-c table.v td,.sheet.al-c table.at td,.sheet.al-c table.at2 td{text-align:center}.sheet.al-c .g{justify-content:center}
-table.q td{height:26px}table.q td.n{text-align:right}table.q th{font-size:.95em}.sec p b{color:var(--g1)}
+table.q td{height:var(--qh,26px);padding-top:var(--qp,5px);padding-bottom:var(--qp,5px)}table.q td.n{text-align:right}.sheet.cmp{gap:6px;padding-top:9mm}.sheet.cmp table.q td{line-height:1.2}.sheet.cmp table.q .bx{margin:0}.sheet.cmp .sec{padding:5px 12px}.sheet.cmp .sec h3{margin-bottom:3px}.sheet.cmp .circs .cr{width:13mm;height:13mm;margin-bottom:2px}.sheet.cmp .circs{margin-top:3px}.sheet.cmp .info div{padding:3px 10px}.sheet.cmp .bar{padding:6px 12px}.sheet.cmp .sec p{margin:1px 0}.sheet.cmp table.q th{padding-top:3px;padding-bottom:3px}table.q th{font-size:.95em}.sec p b{color:var(--g1)}
 @media print{
 @page{size:A4;margin:0}
 body{background:#fff}
@@ -193,8 +193,10 @@ $("sheet").innerHTML=
 '<div class="sec"><h3>عبارات الاستبانة</h3><table class="t q"><tr><th style="width:7%">م</th><th>العبارة</th><th style="width:8%">الفئة</th>'+sc.map(function(x){return '<th style="width:'+(sc.length===1?"16":"11")+'%">'+esc(x)+"</th>"}).join("")+"</tr>"+tb+"</table></div>"+
 key+
 '<div class="sig" style="grid-template-columns:1fr 1fr"><div><b>'+(f?"المعلمة":"المعلم")+"</b>"+esc(v("teacher"))+'</div><div><b>'+(f?"مديرة المدرسة":"مدير المدرسة")+"</b>"+esc(v("principal"))+"</div></div>"+
-'<div class="band"></div>'
+'<div class="band"></div>';
+fit1()
 }
+function fit1(){var sh=$("sheet"),H=Math.floor(sh.offsetWidth*297/210);sh.classList.remove("cmp");sh.style.removeProperty("--qh");sh.style.removeProperty("--qp");if(sh.scrollHeight<=H+1)return;sh.classList.add("cmp");for(var h=26,p=5;h>=15;h-=1,p=h>=20?4:(h>=17?2:1)){sh.style.setProperty("--qh",h+"px");sh.style.setProperty("--qp",p+"px");if(sh.scrollHeight<=H+1)return}}
 ["clr","alx","frm","dept","school","ttl","subj","teacher","cls","sect","pdate","gender","instr","scale","showkey","principal"].forEach(function(i){$(i).addEventListener(i==="showkey"||i==="scale"||i==="gender"||i==="clr"||i==="alx"?"change":"input",function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}render()});if(i==="scale"||i==="gender"||i==="clr"||i==="alx")$(i).addEventListener("input",function(){if(SAVED.indexOf(i)>-1){SET[i]=$(i).value;sto("rpt_settings",JSON.stringify(SET))}render()})});
 $("qrows").addEventListener("input",function(e){var d=e.target.closest(".row");if(d&&e.target.dataset.k==="t"){Q[+d.dataset.i].t=e.target.value;saveQ();$("qcnt").textContent="عدد العبارات: "+Q.filter(function(q){return q.t.trim()}).length;render()}});
 $("qrows").addEventListener("change",function(e){var d=e.target.closest(".row");if(d&&e.target.dataset.k==="s"){Q[+d.dataset.i].s=+e.target.value;saveQ();render()}});
