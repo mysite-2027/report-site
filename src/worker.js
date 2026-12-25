@@ -15,13 +15,22 @@ const enc = new TextEncoder();
 const FORM_NAMES = { report: "تقرير تنفيذ برنامج", strategy: "تقرير تنفيذ استراتيجية", activity: "تقرير تنفيذ نشاط", radio: "تقرير إذاعة مدرسية", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", parent: "التواصل مع ولي الأمر", environment: "تهيئة البيئة الصفية", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", quiz: "مولد الاختبارات", picker: "اختيار عشوائي من الفصل", timer: "مؤقّت الحصة والأنشطة", dates: "تحويل التاريخ هجري وميلادي", worksheet: "مولّد ورقة العمل", portfolio: "ملف الإنجاز" };
 const USE_KINDS = ["pdf", "word", "print"];
 const PUB_PAGES = { "/login": "login", "/subscribe": "subscribe", "/faq": "faq", "/terms": "terms", "/demo": "demo" };
-const PUB_NAMES = { login: "صفحة الدخول (الصفحة الأولى)", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية" };
+const PUB_NAMES = { login: "صفحة الدخول", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية (الصفحة الأولى)" };
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|monitor|curl|wget|python|axios|go-http/i;
 /* ---------- حد الحفظ في النموذج المجاني ---------- */
 const DEMO_FREE_LIMIT = 3;
 async function demoVisitor(req) {
   const ua = req.headers.get("user-agent") || "", ip = req.headers.get("cf-connecting-ip") || "", day = riyadhDay();
   return { ua, day, bot: !ua || BOT.test(ua), vh: (await sha(ip + "|" + ua + "|" + day + "|v1")).slice(0, 16) };
+}
+async function demoKeys(req) {
+  const ua = req.headers.get("user-agent") || "", ip = req.headers.get("cf-connecting-ip") || "", c = cookies(req);
+  const did = /^[0-9a-f]{32}$/.test(c.dvd || "") ? c.dvd : rand(16);
+  return { did, ik: "i" + (await sha(ip + "|" + ua + "|lt1")).slice(0, 16), dk: "d" + did };
+}
+async function demoLeftLT(env, K) {
+  const r = await env.DB.prepare("SELECT COALESCE(MAX(n),0) c FROM demo_lt WHERE k IN (?,?)").bind(K.ik, K.dk).first();
+  return Math.max(0, DEMO_FREE_LIMIT - ((r && r.c) || 0));
 }
 async function demoLeft(env, vh, day) {
   const r = await env.DB.prepare("SELECT COALESCE(SUM(n),0) c FROM demo_dl WHERE day=? AND form=? AND vh=?").bind(day, DEMO_OPEN, vh).first();
@@ -80,6 +89,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS reminders(user_id INTEGER,expires_at INTEGER,PRIMARY KEY(user_id,expires_at))`,
   `CREATE TABLE IF NOT EXISTS usage(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,user_id INTEGER NOT NULL,n INTEGER DEFAULT 0,PRIMARY KEY(day,form,kind,user_id))`,
   `CREATE TABLE IF NOT EXISTS visit_city(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,country TEXT,city TEXT,PRIMARY KEY(day,page,vh))`,
+  `CREATE TABLE IF NOT EXISTS demo_lt(k TEXT PRIMARY KEY,n INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS demo_dl(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,form,kind,vh))`,
   `CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,page,vh))`,
   `CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY,dept TEXT DEFAULT '',school TEXT DEFAULT '',principal TEXT DEFAULT '',gv TEXT DEFAULT '',updated_at INTEGER)`
@@ -279,8 +289,8 @@ async function api(req, env, ctx, url, p) {
 
   if (p === "/api/demo-left" && m === "GET") {
     try {
-      const v = await demoVisitor(req);
-      return json({ left: v.bot ? DEMO_FREE_LIMIT : await demoLeft(env, v.vh, v.day), limit: DEMO_FREE_LIMIT });
+      const v = await demoVisitor(req), K = await demoKeys(req);
+      return json({ left: v.bot ? DEMO_FREE_LIMIT : await demoLeftLT(env, K), limit: DEMO_FREE_LIMIT }, 200, { "set-cookie": ck("dvd", K.did, 800) });
     } catch (e) { return json({ left: DEMO_FREE_LIMIT, limit: DEMO_FREE_LIMIT }); }
   }
   if (p === "/api/demo-track" && m === "POST") {
@@ -292,7 +302,12 @@ async function api(req, env, ctx, url, p) {
       if (DEMO_FORMS_ALL.includes(f) && (k === "pdf" || k === "word")) {
         const day = riyadhDay(), vh = (await sha(ip + "|" + ua + "|" + day + "|v1")).slice(0, 16);
         await env.DB.prepare("INSERT INTO demo_dl(day,form,kind,vh,n) VALUES(?,?,?,?,1) ON CONFLICT(day,form,kind,vh) DO UPDATE SET n=n+1").bind(day, f, k, vh).run();
-        if (f === DEMO_OPEN) left = await demoLeft(env, vh, day);
+        if (f === DEMO_OPEN) {
+          const K = await demoKeys(req);
+          for (const k of [K.ik, K.dk]) await env.DB.prepare("INSERT INTO demo_lt(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1").bind(k).run();
+          left = await demoLeftLT(env, K);
+          return json({ ok: true, left }, 200, { "set-cookie": ck("dvd", K.did, 800) });
+        }
         if (Math.random() < 0.1) await trafficCheck(env);
       }
     } catch (e) { }
@@ -707,7 +722,7 @@ const DEMO_BODY = `var s=document.createElement("style");
 s.textContent=WMX+DEMO_CSS;
 document.head.appendChild(s);
 var n=document.createElement("div");n.className="demo-note";n.setAttribute("data-html2canvas-ignore","true");
-n.innerHTML=MSG+' <a href="/subscribe">'+LNK+'</a>';
+n.innerHTML=MSG+' <a href="/subscribe">'+LNK+'</a> <a href="/login" style="background:transparent;color:#17445a;border:1.5px solid #17445a">لديّ حساب؟ تسجيل الدخول</a>';
 document.body.insertBefore(n,document.body.firstChild);
 `;
 const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var live=/\\/demo\\/analysis$/.test(cs[g].getAttribute("href"));var bd=document.createElement("span");bd.textContent=live?"مجاني":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
@@ -715,7 +730,7 @@ const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z
 function upd(r){if(r&&typeof r.left==="number")left=r.left}
 function send(k){try{fetch("/api/demo-track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({form:F,kind:k}),keepalive:true}).then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
 if(F==="analysis"){try{fetch("/api/demo-left").then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
-function block(){if(document.getElementById("demoLimit"))return;var o=document.createElement("div");o.id="demoLimit";o.setAttribute("data-html2canvas-ignore","true");o.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,Tahoma,Arial,sans-serif";o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:420px;padding:22px;text-align:center;line-height:1.9;color:#16242f"><b style="font-size:18px">انتهت محاولاتك المجانية اليوم</b><p style="margin:8px 0 14px">يمكنك تحميل حتى 3 ملفات يوميًا من هذا النموذج. عُد غدًا لتجرّب مرة أخرى، أو اشترك للاستخدام بلا حدود وبقية النماذج.</p><a href="/subscribe" style="display:inline-block;background:#17445a;color:#fff;border-radius:8px;padding:8px 20px;font-weight:700;text-decoration:none;margin-left:8px">اشترك الآن</a><button type="button" id="demoLimitOk" style="border:1px solid #ccd5db;background:#fff;border-radius:8px;padding:8px 20px;font:inherit;cursor:pointer">حسنًا</button></div>';document.body.appendChild(o);document.getElementById("demoLimitOk").onclick=function(){o.remove()}}
+function block(){if(document.getElementById("demoLimit"))return;var o=document.createElement("div");o.id="demoLimit";o.setAttribute("data-html2canvas-ignore","true");o.style.cssText="position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:Tajawal,Tahoma,Arial,sans-serif";o.innerHTML='<div style="background:#fff;border-radius:14px;max-width:420px;padding:22px;text-align:center;line-height:1.9;color:#16242f"><b style="font-size:18px">انتهت محاولاتك المجانية</b><p style="margin:8px 0 14px">استخدمتَ التحميلات المجانية الثلاثة لهذا النموذج. اشترك للاستخدام بلا حدود وبقية النماذج.</p><a href="/subscribe" style="display:inline-block;background:#17445a;color:#fff;border-radius:8px;padding:8px 20px;font-weight:700;text-decoration:none;margin-left:8px">اشترك الآن</a><button type="button" id="demoLimitOk" style="border:1px solid #ccd5db;background:#fff;border-radius:8px;padding:8px 20px;font:inherit;cursor:pointer">حسنًا</button></div>';document.body.appendChild(o);document.getElementById("demoLimitOk").onclick=function(){o.remove()}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#pdf,#word");if(!b)return;if(F==="analysis"&&left!==null&&left<=0){e.preventDefault();e.stopPropagation();block();return}last=b.id},true);
 var pm=document.getElementById("pm")||document.getElementById("msg");
 if(pm)new MutationObserver(function(){var t=pm.textContent||"";if(/^تم تجهيز/.test(t)&&(last==="pdf"||last==="word")){send(last);last=""}}).observe(pm,{childList:true,characterData:true,subtree:true})})();`;
@@ -723,7 +738,7 @@ function demoJs(f) {
   const preview = !!PREVIEW_DATA[f], gallery = !f;
   const msg = gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مجانًا وبدون علامة مائية وبدون تسجيل."
     : preview ? "معاينة جاهزة ببيانات تجريبية، ويمكن بعد الاشتراك تغيير الصيغة بين مؤنث ومذكر. جرّب «تحليل الدرجات» مباشرة مجانًا."
-    : "«تحليل الدرجات» مجاني بدون علامة مائية وبدون تسجيل، بحد 3 تحميلات يوميًا. اضغط «بيانات تجريبية» أو اكتب درجاتك ثم حمّل التقرير PDF أو Word.";
+    : "«تحليل الدرجات» مجاني بدون علامة مائية وبدون تسجيل، بحد 3 تحميلات. اضغط «بيانات تجريبية» أو اكتب درجاتك ثم حمّل التقرير PDF أو Word.";
   return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN ? '""' : "WM_LIGHT") + ",LNK=" + JSON.stringify(f === DEMO_OPEN ? "اشترك لبقية النماذج" : "اشترك للنسخة الكاملة") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
 }
 
@@ -875,6 +890,7 @@ export default {
 
       const s = await getSession(req, env, ctx);
       if (!s.ok) {
+        if (name === "/" && !cookies(req).sid && req.method === "GET") return Response.redirect(new URL("/demo", url).toString(), 302);
         const to = new URL("/login", url);
         if (s.why !== "login") to.searchParams.set("r", s.why);
         if (!isFile && name !== "/") to.searchParams.set("next", name.replace(/^\//, "") + ".html");
