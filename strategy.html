@@ -252,7 +252,7 @@ var b=$("pdf"),old=b.textContent,m=$("msg");m.textContent="";b.disabled=true;b.t
 try{
 var dl=window.claude?await window.claude.use("downloads"):null;
 if(!window.html2canvas||!window.jspdf){m.textContent="سيفتح مربع الطباعة، اختر منه «حفظ بصيغة PDF».";window.print();return}
-if($("evSel").value==="1"){await pdfBig(dl);m.textContent="تم تجهيز الملف.";return}
+if($("evSel").value==="1"&&$("sheet").querySelector(".ev")){await pdfBig(dl);m.textContent="تم تجهيز الملف.";return}
 var _one=0,_e=document.getElementById("sheet"),_o={w:_e.style.width,m:_e.style.minHeight};try{var _W0=_e.offsetWidth,_H0=_e.offsetHeight,_R=297/210,_ok=0;if(_H0>_W0*_R+1&&_H0<=_W0*_R*1.3){for(var _w=_W0*1.02;_w<=_W0*1.31;_w+=_W0*.01){_e.style.width=_w+"px";_e.style.minHeight="0";if(_e.offsetHeight<=_w*_R){_e.style.minHeight=(_w*_R)+"px";_ok=1;break}}if(!_ok){_e.style.width=_o.w;_e.style.minHeight=_o.m}}}catch(_x){_e.style.width=_o.w;_e.style.minHeight=_o.m}
 var cv;try{cv=await html2canvas($("sheet"),{scale:Math.min(3,Math.sqrt(12e6/($("sheet").offsetWidth*$("sheet").offsetHeight))),backgroundColor:"#ffffff",useCORS:true,windowWidth:1200,scrollX:0,scrollY:-window.scrollY,onclone:function(d){d.getElementById("sheet").style.boxShadow="none"}});}finally{_e.style.width=_o.w;_e.style.minHeight=_o.m}
 var sh=$("sheet");
