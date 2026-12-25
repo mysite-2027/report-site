@@ -164,8 +164,11 @@ o.G.forEach(function(c,i){h+="<div"+(key&&o.hit[i]?' class="k"':"")+">"+esc(c)+"
 if(o.miss.length)MSG="تعذّر وضع: "+o.miss.join("، ")+". جرّب «إعادة ترتيب» أو شبكة أكبر.";
 return h+'<div class="wl">'+o.words.map(function(w){return"<span>"+esc(w)+"</span>"}).join("")+"</div>"}
 /* كلمات متقاطعة */
-function mkCW(){var it=lines("w_cw").map(function(l,i){var p=split2(l);return{w:norm(p[0]),clue:p[1]}}).filter(function(x){return x.w.length>1});if(!it.length)return null;
-it.sort(function(a,b){return b.w.length-a.w.length});
+function mkCW(){var base=lines("w_cw").map(function(l,i){var p=split2(l);return{w:norm(p[0]),clue:p[1]}}).filter(function(x){return x.w.length>1});if(!base.length)return null;
+var best=null,bs=0;for(var a=0;a<40;a++){var r=rng(SEED*131+a*17+base.length),it=base.slice();if(a>0)shuf(it,r);it.sort(function(x,y){return y.w.length-x.w.length});if(a%3===2&&it.length>1){var t=it[0];it[0]=it[1];it[1]=t}
+var o=buildCW(it,a>0?r:null),p1=o.P.filter(function(p){return p.n===1})[0],sc=o.miss.length*1e6+(p1?p1.c/o.C:0)*1000+o.R*o.C;if(!best||sc<bs){best=o;bs=sc}}
+return best}
+function buildCW(it,rnd){
 var G={},P=[],left=it.slice();
 var gk=function(r,c){return G[r+","+c]};
 function can(w,r,c,d){var dr=d,dc=1-d,len=w.length,cr=0;
@@ -179,7 +182,7 @@ put(left.shift(),0,0,0);
 var prog=true;
 while(left.length&&prog){prog=false;
 for(var li=0;li<left.length;li++){var x=left[li],best=null;
-P.slice().forEach(function(p){for(var i=0;i<p.x.w.length;i++){var rr=p.r+p.d*i,cc=p.c+(1-p.d)*i;for(var j=0;j<x.w.length;j++){if(x.w[j]!==p.x.w[i])continue;var d=1-p.d,r0=rr-d*j,c0=cc-(1-d)*j,s=can(x.w,r0,c0,d);if(s>0&&(!best||s>best.s))best={r:r0,c:c0,d:d,s:s}}}});
+P.slice().forEach(function(p){for(var i=0;i<p.x.w.length;i++){var rr=p.r+p.d*i,cc=p.c+(1-p.d)*i;for(var j=0;j<x.w.length;j++){if(x.w[j]!==p.x.w[i])continue;var d=1-p.d,r0=rr-d*j,c0=cc-(1-d)*j,s=can(x.w,r0,c0,d);if(s>0&&(!best||s>best.s||(rnd&&s===best.s&&rnd()<.3)))best={r:r0,c:c0,d:d,s:s}}}});
 if(best){put(x,best.r,best.c,best.d);left.splice(li,1);prog=true;break}}}
 var mr=1e9,mc=1e9,Mr=-1e9,Mc=-1e9;Object.keys(G).forEach(function(k){var a=k.split(",");mr=Math.min(mr,+a[0]);Mr=Math.max(Mr,+a[0]);mc=Math.min(mc,+a[1]);Mc=Math.max(Mc,+a[1])});
 var starts={};P.forEach(function(p){p.r-=mr;p.c-=mc;starts[p.r+","+p.c]=1});
