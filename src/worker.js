@@ -118,6 +118,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS usage(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,user_id INTEGER NOT NULL,n INTEGER DEFAULT 0,PRIMARY KEY(day,form,kind,user_id))`,
   `CREATE TABLE IF NOT EXISTS visit_city(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,country TEXT,city TEXT,PRIMARY KEY(day,page,vh))`,
   `CREATE TABLE IF NOT EXISTS form_open(day TEXT NOT NULL,form TEXT NOT NULL,user_id INTEGER NOT NULL,PRIMARY KEY(day,form,user_id))`,
+  `CREATE TABLE IF NOT EXISTS demo_try(day TEXT NOT NULL,k TEXT NOT NULL,PRIMARY KEY(day,k))`,
+  `CREATE TABLE IF NOT EXISTS demo_full(k TEXT PRIMARY KEY,day TEXT)`,
+  `CREATE TABLE IF NOT EXISTS demo_conv(k TEXT PRIMARY KEY,day TEXT)`,
   `CREATE TABLE IF NOT EXISTS demo_lt(k TEXT PRIMARY KEY,n INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS demo_dl(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,form,kind,vh))`,
   `CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,page,vh))`,
@@ -307,6 +310,7 @@ async function api(req, env, ctx, url, p) {
       const old = await env.DB.prepare("SELECT id FROM requests WHERE email=? AND kind='new' AND status='pending'").bind(email).first();
       if (old) await env.DB.prepare("UPDATE requests SET name=?,salt=?,hash=?,plan=?,ref=?,created_at=? WHERE id=?").bind(name, salt, hash, plan, ref, now, old.id).run();
       else await env.DB.prepare("INSERT INTO requests(kind,email,name,salt,hash,plan,ref,created_at) VALUES('new',?,?,?,?,?,?,?)").bind(email, name, salt, hash, plan, ref, now).run();
+      try { const dv = cookies(req).dvd; if (/^[0-9a-f]{32}$/.test(dv || "") && await env.DB.prepare("SELECT 1 x FROM demo_lt WHERE k=?").bind("d" + dv).first()) await env.DB.prepare("INSERT OR IGNORE INTO demo_conv(k,day) VALUES(?,?)").bind("d" + dv, riyadhDay()).run(); } catch (e) { }
       await ev(env, { id: null, email }, "signup_request", name + " — " + PLAN_NAME[plan] + (ref ? " — مرجع: " + ref : "") + TERMS_OK);
     }
     ctx.waitUntil(alertOwner(env, (ex ? "طلب تجديد اشتراك — " : "طلب اشتراك جديد — ") + email, [
@@ -335,6 +339,7 @@ async function api(req, env, ctx, url, p) {
           const K = await demoKeys(req);
           for (const k of [K.ik, K.dk]) await env.DB.prepare("INSERT INTO demo_lt(k,n) VALUES(?,1) ON CONFLICT(k) DO UPDATE SET n=n+1").bind(k).run();
           left = await demoLeftLT(env, K);
+          try { await env.DB.prepare("INSERT OR IGNORE INTO demo_try(day,k) VALUES(?,?)").bind(day, K.dk).run(); if (left <= 0) await env.DB.prepare("INSERT OR IGNORE INTO demo_full(k,day) VALUES(?,?)").bind(K.dk, day).run(); } catch (e) { }
           return json({ ok: true, left }, 200, { "set-cookie": ck("dvd", K.did, 800) });
         }
         if (Math.random() < 0.1) await trafficCheck(env);
@@ -650,8 +655,12 @@ async function api(req, env, ctx, url, p) {
       const dlt = await q("SELECT kind,COUNT(*) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY kind", d30);
       const vc = await q("SELECT country,city,COUNT(DISTINCT CASE WHEN page='demo' THEN day||vh END) demo,COUNT(DISTINCT day||vh) allv FROM visit_city WHERE day>=? GROUP BY country,city ORDER BY demo DESC,allv DESC LIMIT 25", d30);
       const load = await trafficStats(env);
+      const one1 = async (sql, ...a) => ((await q(sql, ...a))[0] || {}).c || 0;
+      const dtry = await one1("SELECT COUNT(DISTINCT k) c FROM demo_try WHERE day>=?", d30), dfull = await one1("SELECT COUNT(*) c FROM demo_full WHERE day>=?", d30), dconv = await one1("SELECT COUNT(*) c FROM demo_conv WHERE day>=?", d30);
+      const dtrend = await q("SELECT day,COUNT(DISTINCT vh) u,SUM(n) n FROM demo_dl WHERE day>=? GROUP BY day ORDER BY day", d30);
+      const dopen = await q("SELECT page,COUNT(*) u FROM visits WHERE day>=? AND page LIKE 'demo/%' GROUP BY page", d30);
       const dl1 = await q("SELECT COUNT(*) u FROM demo_dl WHERE day=?", today);
-      return json({ fo, forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, vc, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
+      return json({ dopen, dtry, dfull, dconv, dtrend, fo, forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, vc, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
     }
     if (p === "/api/admin/events" && m === "GET") {
       const lim = Math.min(1000, Math.max(50, +new URL(req.url).searchParams.get("limit") || 150));
@@ -775,6 +784,7 @@ function demoJs(f) {
 
 const DEMO_OPEN = "analysis";
 const DEMO_FORMS_ALL = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio", "quiz", "worksheet", "picker", "timer", "dates", "pdf-tools"];
+for (const f of DEMO_FORMS_ALL) if (!PUB_NAMES["demo/" + f]) PUB_NAMES["demo/" + f] = "معاينة: " + (FORM_NAMES[f] || f);
 const COMMON_P = { dept: "إدارة تعليم الأحساء", school: "مدرسة الأمل المتوسطة", principal: "نور فهد" };
 const PREVIEW_EXTRA = {
   quiz: "SECS=[{t:'mcq',ins:'',sc:1,items:[{q:'أقرب كوكب إلى الشمس هو:',o:['عطارد','الزهرة','المريخ'],c:0},{q:'الكوكب الأحمر هو:',o:['الأرض','المريخ','زحل','جميع ما سبق'],c:1}]},{t:'tf',ins:'',sc:1,items:[{q:'القمر يدور حول الأرض.',a:1,fix:''},{q:'الشمس كوكب.',a:0,fix:''}]},{t:'blank',ins:'',sc:1,items:[{q:'تدور الأرض حول ___',as:['الشمس']}]},{t:'match',ins:'',sc:2,items:[{q:'الشمس',m:0},{q:'القمر',m:1},{q:'الأرض',m:2}],bs:['نجم','تابع طبيعي','كوكب نعيش عليه']}];try{drawP();render()}catch(e){}",
@@ -900,8 +910,8 @@ export default {
       if (req.method === "GET" && !cookies(req).sid) {
         const pk = p.startsWith("/demo") ? "demo" : PUB_PAGES[p.replace(/\.html$/, "")];
         if (pk && !/\.[a-z0-9]+$/i.test(p.replace(/\.html$/, ""))) ctx.waitUntil(trackVisit(req, env, pk).catch(() => {}));
-        const dmx = p.match(/^\/demo\/(quiz|worksheet|picker|timer|dates|pdf-tools)$/);
-        if (dmx) ctx.waitUntil(trackVisit(req, env, "demo/" + dmx[1]).catch(() => {}));
+        const dmx = p.match(/^\/demo\/([a-z-]+)$/);
+        if (dmx && DEMO_FORMS_ALL.includes(dmx[1])) ctx.waitUntil(trackVisit(req, env, "demo/" + dmx[1]).catch(() => {}));
       }
       if (p === "/_demo.js") return new Response(demoJs(DEMO_FORMS_ALL.includes(url.searchParams.get("f") || "") ? url.searchParams.get("f") : ""), { headers: { "content-type": "application/javascript; charset=utf-8", ...NOSTORE } });
       const DEMO_FORMS = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio", "quiz", "worksheet", "picker", "timer", "dates", "pdf-tools"];
