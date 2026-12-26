@@ -15,7 +15,8 @@ const enc = new TextEncoder();
 const FORM_NAMES = { report: "تقرير تنفيذ برنامج", strategy: "تقرير تنفيذ استراتيجية", activity: "تقرير تنفيذ نشاط", radio: "تقرير إذاعة مدرسية", analysis: "تحليل نتائج الدرجات", remedial: "الخطة العلاجية", enrichment: "الخطة الإثرائية", certificate: "الشهادات", visit: "تبادل الزيارات", plc: "المجتمعات المهنية", parent: "التواصل مع ولي الأمر", environment: "تهيئة البيئة الصفية", waiting: "حصص الانتظار", attendance: "كشف حضور وتوقيع", minutes: "المحاضر", learning: "استبانة أنماط التعلم", tracking: "سجل متابعة الطلاب", grades: "سجل درجات أعمال السنة تقويم تكويني", gradesfinal: "سجل درجات أعمال السنة تقويم ختامي", quiz: "مولد الاختبارات", picker: "اختيار عشوائي من الفصل", timer: "مؤقّت الحصة والأنشطة", dates: "تحويل التاريخ هجري وميلادي", worksheet: "مولّد ورقة العمل", portfolio: "ملف الإنجاز" };
 const USE_KINDS = ["pdf", "word", "print"];
 const PUB_PAGES = { "/login": "login", "/subscribe": "subscribe", "/faq": "faq", "/terms": "terms", "/demo": "demo" };
-const PUB_NAMES = { login: "صفحة الدخول", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية (الصفحة الأولى)" };
+const PUB_NAMES = { login: "صفحة الدخول", subscribe: "صفحة الاشتراك", faq: "الأسئلة الشائعة", terms: "الشروط", demo: "المعاينة المجانية (الصفحة الأولى)", "demo/quiz": "معاينة: مولّد الاختبارات", "demo/worksheet": "معاينة: مولّد ورقة العمل", "demo/picker": "تجربة حية: الاختيار العشوائي", "demo/timer": "تجربة حية: مؤقّت الحصة", "demo/dates": "تجربة حية: تحويل التاريخ", "demo/pdf-tools": "معاينة: أدوات PDF" };
+const LIVE_TOOLS = ["picker", "timer", "dates"];
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|monitor|curl|wget|python|axios|go-http/i;
 /* ---------- حد الحفظ في النموذج المجاني ---------- */
 const DEMO_FREE_LIMIT = 3;
@@ -37,7 +38,7 @@ async function demoLeft(env, vh, day) {
   return Math.max(0, DEMO_FREE_LIMIT - ((r && r.c) || 0));
 }
 /* ---------- مراقبة الضغط على الخدمة المجانية ---------- */
-const TRAFFIC = { demoVisitors: 300, demoSaves: 600, warnWrites: 40000, critWrites: 70000, dailyWrites: 100000 };
+const TRAFFIC = { toolVisitors: 400, demoVisitors: 300, demoSaves: 600, warnWrites: 40000, critWrites: 70000, dailyWrites: 100000 };
 async function trafficStats(env) {
   const day = riyadhDay(), start = Date.parse(day + "T00:00:00+03:00");
   const one = async (sql, ...a) => ((await env.DB.prepare(sql).bind(...a).first()) || {}).c || 0;
@@ -46,14 +47,41 @@ async function trafficStats(env) {
   const saves = await one("SELECT COALESCE(SUM(n),0) c FROM demo_dl WHERE day=?", day);
   const used = await one("SELECT COALESCE(SUM(n),0) c FROM usage WHERE day=?", day);
   const evs = await one("SELECT COUNT(*) c FROM events WHERE ts>=?", start);
-  return { day, demoU, saves, hits, est: hits + saves + used + evs, start };
+  const toolU = await one("SELECT COUNT(*) c FROM visits WHERE day=? AND page IN ('demo/picker','demo/timer','demo/dates')", day);
+  const tb = ((await env.DB.prepare("SELECT page,COUNT(*) c FROM visits WHERE day=? AND page IN ('demo/picker','demo/timer','demo/dates') GROUP BY page").bind(day).all()).results) || [];
+  const toolBy = { "demo/picker": 0, "demo/timer": 0, "demo/dates": 0 }; tb.forEach(r => toolBy[r.page] = r.c);
+  return { day, demoU, toolU, toolBy, saves, hits, est: hits + saves + used + evs, start };
+}
+const SUSP = { adminFails: 3, ipFails: 10, userFails: 5, devicesDay: 5, citiesDay: 3, freeSaves: 15 };
+async function suspiciousCheck(env) {
+  const day = riyadhDay(), start = Date.parse(day + "T00:00:00+03:00"), S = SUSP, lv = [];
+  const all = async (sql, ...a) => ((await env.DB.prepare(sql).bind(...a).all()).results) || [];
+  const h8 = async (x) => (await sha(String(x))).slice(0, 8);
+  for (const r of await all("SELECT k,COUNT(*) c FROM attempts WHERE ts>? AND (k LIKE 'a:%' OR k LIKE 'i:%' OR k LIKE 'u:%') GROUP BY k", Date.now() - 24 * 3600 * 1000)) {
+    const t = r.k.slice(0, 2), v = r.k.slice(2);
+    if (t === "a:" && r.c >= S.adminFails) lv.push(["s1-" + await h8(r.k), "⛔ محاولات دخول فاشلة على لوحة الأدمن", "عدد المحاولات الفاشلة على كلمة مرور الأدمن خلال 24 ساعة: " + r.c + " (العنوان " + v + "). إن لم تكن أنت فغيّر كلمة المرور."]);
+    else if (t === "u:" && r.c >= S.userFails) lv.push(["s2-" + await h8(r.k), "⚠️ محاولات دخول فاشلة على حساب", "الحساب " + v + " فشل الدخول إليه " + r.c + " مرات خلال 24 ساعة. قد يكون نسيان كلمة مرور أو محاولة تخمين."]);
+    else if (t === "i:" && r.c >= S.ipFails) lv.push(["s3-" + await h8(r.k), "⚠️ محاولات دخول فاشلة كثيرة من عنوان واحد", "من العنوان " + v + " فشلت " + r.c + " محاولات دخول خلال 24 ساعة، وقد تكون محاولة تخمين."]);
+  }
+  for (const r of await all("SELECT d.user_id id,u.email e,COUNT(DISTINCT d.did) nd,COUNT(DISTINCT d.city) nc FROM devices d JOIN users u ON u.id=d.user_id WHERE d.last_seen>=? AND d.removed=0 GROUP BY d.user_id HAVING nd>=? OR nc>=?", start, S.devicesDay, S.citiesDay))
+    lv.push(["s4-u" + r.id, "⚠️ احتمال مشاركة اشتراك", "الحساب " + r.e + " دخل اليوم من " + r.nd + " أجهزة ومن " + r.nc + " مدن. قد يكون الاشتراك مشتركًا بين أشخاص، راجع أجهزته من الأدمن."]);
+  for (const r of await all("SELECT vh,SUM(n) c FROM demo_dl WHERE day=? GROUP BY vh HAVING c>=?", day, S.freeSaves))
+    lv.push(["s5-" + r.vh.slice(0, 8), "⚠️ استخدام مجاني غير طبيعي", "زائر واحد نفّذ " + r.c + " عملية حفظ من المعاينة المجانية اليوم، وقد يكون يحاول الالتفاف على حد التجربة."]);
+  for (const [id, subject, text] of lv) {
+    const done = await env.DB.prepare("SELECT 1 x FROM events WHERE kind='traffic_alert' AND ts>=? AND detail LIKE ?").bind(start, id + "|%").first();
+    if (done) continue;
+    await ev(env, null, "traffic_alert", id + "|" + text);
+    await alertOwner(env, subject, [text]);
+  }
 }
 async function trafficCheck(env) {
+  try { await suspiciousCheck(env); } catch (e) { }
   const st = await trafficStats(env), T = TRAFFIC, pct = Math.round(st.est / T.dailyWrites * 100);
   const lv = [];
   if (st.est >= T.critWrites) lv.push(["3", "⛔ الضغط قريب من حد Cloudflare المجاني", "الاستخدام التقديري اليوم نحو " + st.est + " من " + T.dailyWrites + " عملية كتابة (" + pct + "٪). عند تجاوز الحد قد تتوقف قاعدة البيانات عن العمل حتى منتصف الليل بتوقيت UTC. فكّر في تقليل الحد اليومي للنموذج المجاني أو ترقية الخطة."]);
   else if (st.est >= T.warnWrites) lv.push(["2", "⚠️ ارتفاع الاستخدام اليوم", "الاستخدام التقديري اليوم نحو " + st.est + " من " + T.dailyWrites + " عملية كتابة (" + pct + "٪). راقب لوحة Cloudflare."]);
   if (st.demoU >= T.demoVisitors || st.saves >= T.demoSaves) lv.push(["1", "ارتفاع الزيارات على الصفحة المجانية", "زوار المعاينة المجانية اليوم: " + st.demoU + "، وعدد مرات الحفظ منها: " + st.saves + ". راجع الحد اليومي للنموذج المجاني إن أردت."]);
+  if (st.toolU >= T.toolVisitors) lv.push(["4", "ارتفاع الزيارات على أدوات التجربة الحية", "زوار أدوات التجربة الحية اليوم: " + st.toolU + " — الاختيار العشوائي " + st.toolBy["demo/picker"] + "، المؤقّت " + st.toolBy["demo/timer"] + "، تحويل التاريخ " + st.toolBy["demo/dates"] + ". يمكنك إغلاقها من الموقع إن أردت تخفيف الضغط."]);
   for (const [id, subject, text] of lv) {
     const done = await env.DB.prepare("SELECT 1 x FROM events WHERE kind='traffic_alert' AND ts>=? AND detail LIKE ?").bind(st.start, id + "|%").first();
     if (done) continue;
@@ -89,6 +117,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS reminders(user_id INTEGER,expires_at INTEGER,PRIMARY KEY(user_id,expires_at))`,
   `CREATE TABLE IF NOT EXISTS usage(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,user_id INTEGER NOT NULL,n INTEGER DEFAULT 0,PRIMARY KEY(day,form,kind,user_id))`,
   `CREATE TABLE IF NOT EXISTS visit_city(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,country TEXT,city TEXT,PRIMARY KEY(day,page,vh))`,
+  `CREATE TABLE IF NOT EXISTS form_open(day TEXT NOT NULL,form TEXT NOT NULL,user_id INTEGER NOT NULL,PRIMARY KEY(day,form,user_id))`,
   `CREATE TABLE IF NOT EXISTS demo_lt(k TEXT PRIMARY KEY,n INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS demo_dl(day TEXT NOT NULL,form TEXT NOT NULL,kind TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,form,kind,vh))`,
   `CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL,page TEXT NOT NULL,vh TEXT NOT NULL,n INTEGER DEFAULT 1,PRIMARY KEY(day,page,vh))`,
@@ -382,7 +411,7 @@ async function api(req, env, ctx, url, p) {
       return json({ error: "محاولات كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى." }, 429);
     const u = await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
     const okPw = u ? same(await pbkdf2(pw, u.salt), u.hash) : (await pbkdf2(pw, "x"), false);
-    if (!okPw) { await fail(env, "u:" + email); await fail(env, "i:" + ip); return json({ error: "البريد أو كلمة المرور غير صحيحة" }, 401); }
+    if (!okPw) { await fail(env, "u:" + email); await fail(env, "i:" + ip); try { await suspiciousCheck(env); } catch (e) { } return json({ error: "البريد أو كلمة المرور غير صحيحة" }, 401); }
     if (!u.active) return json({ error: "الحساب موقوف. تواصل مع المسؤول." }, 403);
     const now = Date.now();
     if (u.expires_at < now) return json({ error: "انتهى اشتراكك بتاريخ " + fmtD(u.expires_at) + ". تواصل مع المسؤول للتجديد." }, 403);
@@ -523,7 +552,7 @@ async function api(req, env, ctx, url, p) {
     if (!env.ADMIN_PASSWORD) return json({ error: "لم يُضبط سر ADMIN_PASSWORD" }, 500);
     if (await tooMany(env, "a:" + ip, 6, 15 * MIN)) return json({ error: "محاولات كثيرة. انتظر قليلًا." }, 429);
     const b = await body(req);
-    if (!same(String(b.password || ""), env.ADMIN_PASSWORD)) { await fail(env, "a:" + ip); return json({ error: "كلمة المرور غير صحيحة" }, 401); }
+    if (!same(String(b.password || ""), env.ADMIN_PASSWORD)) { await fail(env, "a:" + ip); try { await suspiciousCheck(env); } catch (e) { } return json({ error: "كلمة المرور غير صحيحة" }, 401); }
     const exp = String(Date.now() + 12 * 3600e3);
     return json({ ok: true }, 200, { "set-cookie": ck("adm", exp + "." + await hmac(env, exp), 0.5) });
   }
@@ -612,6 +641,7 @@ async function api(req, env, ctx, url, p) {
       const ud = await q("SELECT u.email,x.day,x.form,x.kind,x.n FROM usage x JOIN users u ON u.id=x.user_id WHERE x.day>=? ORDER BY x.day DESC LIMIT 3000", d14);
       const rows = (await q("SELECT COUNT(*) c FROM usage"))[0].c;
       const cities = await q("SELECT country,city,COUNT(*) users,MAX(ls) last FROM (SELECT d.user_id,d.country,d.city,MAX(d.last_seen) ls FROM devices d JOIN users u ON u.id=d.user_id WHERE d.removed=0 AND u.active=1 GROUP BY d.user_id) GROUP BY country,city ORDER BY users DESC,last DESC");
+      const fo = await q("SELECT form,COUNT(DISTINCT CASE WHEN day=? THEN user_id END) d1,COUNT(DISTINCT CASE WHEN day>=? THEN user_id END) u7,COUNT(DISTINCT user_id) u30,COUNT(*) t30 FROM form_open WHERE day>=? GROUP BY form", today, d7, d30);
       const vis = await q("SELECT page,day,COUNT(*) u,SUM(n) v FROM visits WHERE day>=? GROUP BY page,day", d14);
       const vtot = await q("SELECT page,COUNT(*) u,SUM(n) v,SUM(CASE WHEN day>=? THEN 1 ELSE 0 END) u7,SUM(CASE WHEN day=? THEN 1 ELSE 0 END) u1 FROM visits WHERE day>=? GROUP BY page", d7, today, d30);
       const since = Date.now() - 30 * DAY;
@@ -621,7 +651,7 @@ async function api(req, env, ctx, url, p) {
       const vc = await q("SELECT country,city,COUNT(DISTINCT CASE WHEN page='demo' THEN day||vh END) demo,COUNT(DISTINCT day||vh) allv FROM visit_city WHERE day>=? GROUP BY country,city ORDER BY demo DESC,allv DESC LIMIT 25", d30);
       const load = await trafficStats(env);
       const dl1 = await q("SELECT COUNT(*) u FROM demo_dl WHERE day=?", today);
-      return json({ forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, vc, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
+      return json({ fo, forms, users, days, fd, ud, cities, vis, vtot, fun, dl, dlt, dl1: dl1[0] ? dl1[0].u : 0, vc, load, tr: TRAFFIC, pubnames: PUB_NAMES, rows, names: FORM_NAMES });
     }
     if (p === "/api/admin/events" && m === "GET") {
       const lim = Math.min(1000, Math.max(50, +new URL(req.url).searchParams.get("limit") || 150));
@@ -725,8 +755,8 @@ var n=document.createElement("div");n.className="demo-note";n.setAttribute("data
 n.innerHTML=MSG+' <a href="/subscribe">'+LNK+'</a> <a href="/login" style="background:transparent;color:#17445a;border:1.5px solid #17445a">لديّ حساب؟ تسجيل الدخول</a>';
 document.body.insertBefore(n,document.body.firstChild);
 `;
-const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var live=/\\/demo\\/analysis$/.test(cs[g].getAttribute("href"));var bd=document.createElement("span");bd.textContent=live?"مجاني":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
-const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z]+)/)||[])[1];if(!F)return;var last="",left=null;
+const GALLERY_JS = `var cs=document.querySelectorAll("a[href^='/demo/']");for(var g=0;g<cs.length;g++){var hr=cs[g].getAttribute("href"),live=/\\/demo\\/(analysis|picker|timer|dates)$/.test(hr);var bd=document.createElement("span");bd.textContent=/\\/demo\\/analysis$/.test(hr)?"مجاني":live?"تجربة حية":"معاينة";bd.style.cssText="display:inline-block;margin:4px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:"+(live?"#17445a":"#e8eef2")+";color:"+(live?"#fff":"#17445a");cs[g].appendChild(bd)}`;
+const DEMO_TRACK = `(function(){var F=(location.pathname.match(/^\\/demo\\/([a-z-]+)/)||[])[1];if(!F)return;var last="",left=null;
 function upd(r){if(r&&typeof r.left==="number")left=r.left}
 function send(k){try{fetch("/api/demo-track",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({form:F,kind:k}),keepalive:true}).then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
 if(F==="analysis"){try{fetch("/api/demo-left").then(function(r){return r.json()}).then(upd).catch(function(){})}catch(e){}}
@@ -735,18 +765,25 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 var pm=document.getElementById("pm")||document.getElementById("msg");
 if(pm)new MutationObserver(function(){var t=pm.textContent||"";if(/^تم تجهيز/.test(t)&&(last==="pdf"||last==="word")){send(last);last=""}}).observe(pm,{childList:true,characterData:true,subtree:true})})();`;
 function demoJs(f) {
-  const preview = !!PREVIEW_DATA[f], gallery = !f;
-  const msg = gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مجانًا وبدون علامة مائية وبدون تسجيل."
+  const preview = !!PREVIEW_DATA[f], gallery = !f, live = LIVE_TOOLS.includes(f);
+  const msg = live ? "هذه الأداة تعمل مباشرة للتجربة. اشترك لتحصل على بقية النماذج وتحفظها PDF أو Word." : gallery ? "اضغط أي نموذج لمعاينته. وجرّب «تحليل الدرجات» مجانًا وبدون علامة مائية وبدون تسجيل."
     : preview ? "معاينة جاهزة ببيانات تجريبية، ويمكن بعد الاشتراك تغيير الصيغة بين مؤنث ومذكر. جرّب «تحليل الدرجات» مباشرة مجانًا."
     : "«تحليل الدرجات» مجاني بدون علامة مائية وبدون تسجيل، بحد 3 تحميلات. اضغط «بيانات تجريبية» أو اكتب درجاتك ثم حمّل التقرير PDF أو Word.";
-  return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN ? '""' : "WM_LIGHT") + ",LNK=" + JSON.stringify(f === DEMO_OPEN ? "اشترك لبقية النماذج" : "اشترك للنسخة الكاملة") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
+  return DEMO_PRE + "var MSG=" + JSON.stringify(msg) + ",DEMO_CSS=" + JSON.stringify(DEMO_CSS) + ",WMX=" + (f === DEMO_OPEN || live ? '""' : "WM_LIGHT") + ",LNK=" + JSON.stringify(f === DEMO_OPEN ? "اشترك لبقية النماذج" : "اشترك للنسخة الكاملة") + ";" + DEMO_BODY + (preview ? previewJs(f) : "") + (gallery ? GALLERY_JS : "") + "})();" + (gallery ? "" : DEMO_TRACK);
 }
 
 
 const DEMO_OPEN = "analysis";
-const DEMO_FORMS_ALL = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
+const DEMO_FORMS_ALL = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio", "quiz", "worksheet", "picker", "timer", "dates", "pdf-tools"];
 const COMMON_P = { dept: "إدارة تعليم الأحساء", school: "مدرسة الأمل المتوسطة", principal: "نور فهد" };
+const PREVIEW_EXTRA = {
+  quiz: "SECS=[{t:'mcq',ins:'',sc:1,items:[{q:'أقرب كوكب إلى الشمس هو:',o:['عطارد','الزهرة','المريخ'],c:0},{q:'الكوكب الأحمر هو:',o:['الأرض','المريخ','زحل','جميع ما سبق'],c:1}]},{t:'tf',ins:'',sc:1,items:[{q:'القمر يدور حول الأرض.',a:1,fix:''},{q:'الشمس كوكب.',a:0,fix:''}]},{t:'blank',ins:'',sc:1,items:[{q:'تدور الأرض حول ___',as:['الشمس']}]},{t:'match',ins:'',sc:2,items:[{q:'الشمس',m:0},{q:'القمر',m:1},{q:'الأرض',m:2}],bs:['نجم','تابع طبيعي','كوكب نعيش عليه']}];try{drawP();render()}catch(e){}",
+  "pdf-tools": "var lk2=document.querySelectorAll('input,select,textarea,button');for(var z2=0;z2<lk2.length;z2++){if(!lk2[z2].closest('.demo-note'))lk2[z2].disabled=true}"
+};
 const PREVIEW_DATA = {
+  quiz: { exam: "الاختبار القصير", enum: "1", term: "الأول", subj: "العلوم", cls: "الثاني المتوسط", sect: "3", tch: "نورة خالد", gv: "f", _checks: [] },
+  worksheet: { type: "ws", w_ws: "الشمس\nالقمر\nالنجوم\nالكوكب\nالمجرة\nالمريخ\nالأرض", subj: "العلوم", les: "النظام الشمسي", cls: "الثاني المتوسط", sect: "3", tch: "نورة خالد", gv: "f", who: "s", _checks: [] },
+  "pdf-tools": { _checks: [] },
   radio: { pname: "اليوم الوطني", executor: "نورة خالد", cls: "الثاني المتوسط", sect: "3", place: "الساحة الخارجية", pdate: "الأحد 17-3-1448 هـ", goal: "تنمية مهارات الإلقاء والتحدث لدى الطالبات", goals: "تدريب الطالبات على الإلقاء بثقة\nإكساب الطالبات قيمًا وطنية", dept: "إدارة تعليم حائل", school: "مدرسة الشروق المتوسطة" },
   activity: { pname: "يوم مفتوح", atype: "لاصفي", executor: "نورة خالد", place: "الساحة الداخلية", count: "60", pdate: "الأحد 17-3-1448 هـ", pdur: "حصة واحدة", goal: "تعزيز روح المشاركة لدى الطالبات", goals: "أن تشارك الطالبات في فعاليات النشاط\nأن تعبّر الطالبات عن آرائهن بثقة", dept: "إدارة تعليم حائل", school: "مدرسة الشروق المتوسطة" },
   strategy: { pname: "التعلم التعاوني", executor: "نورة خالد", subj: "الرياضيات", lesson: "المعادلات الخطية", cls: "الثاني المتوسط", sect: "3", place: "الفصل", count: "28", pdate: "الأحد 17-3-1448 هـ", pdur: "حصة واحدة", goal: "رفع مستوى التفاعل والمشاركة الصفية", goals: "أن تعمل الطالبات ضمن مجموعات\nأن تحل الطالبات تمارين المعادلات بشكل تعاوني", dept: "إدارة تعليم حائل", school: "مدرسة الشروق المتوسطة" },
@@ -787,7 +824,7 @@ function previewJs(form) {
   const css = keep
     ? HEADCSS + ".panel>:not(.keepfs){display:none!important}.sheet.mini::after{font-size:110px!important;line-height:300px!important;opacity:.3!important}@media print{body{display:none!important}}"
     : HEADCSS + ".panel{pointer-events:none;user-select:none;opacity:.9}.panel #pdf,.panel #print,.panel #reset{display:none!important}@media(max-width:900px){.stage{order:-1}}@media print{body{display:none!important}}";
-  return "var D=" + JSON.stringify(d) + ";" + PREVIEW_CORE + (keep ? "var kf=$('themes');kf=kf&&kf.closest('fieldset');if(kf)kf.className+=' keepfs';" : "var lk=document.querySelectorAll('.panel input,.panel select,.panel textarea,.panel button');for(var z=0;z<lk.length;z++){lk[z].disabled=true}") + "var KEEP=" + keep + ",HEADTXT=" + JSON.stringify(keep ? "🔒 أدوات التحكم — اختر الآن شكل الشهادة ولونها<span>وبعد الاشتراك تكتب الأسماء وتحفظ شهادات كثيرة دفعة واحدة بالشكل الذي اخترته.</span>" : "🔒 أدوات التحكم — تفتح لك بعد الاشتراك<span>تعبّئ كل خانة بنفسك، وتغيّر الصيغة بين مؤنث ومذكر، وترفع شعارك وختمك، وتختار ما يناسبك، فيتغير التقرير أمامك مباشرة.</span>") + ";" + HEAD_JS + "var st=document.createElement('style');st.textContent=WM_LIGHT+" + JSON.stringify(css) + ";document.head.appendChild(st);";
+  return "var D=" + JSON.stringify(d) + ";" + PREVIEW_CORE + (keep ? "var kf=$('themes');kf=kf&&kf.closest('fieldset');if(kf)kf.className+=' keepfs';" : (PREVIEW_EXTRA[form] || "") + "var lk=document.querySelectorAll('.panel input,.panel select,.panel textarea,.panel button');for(var z=0;z<lk.length;z++){lk[z].disabled=true}") + "var KEEP=" + keep + ",HEADTXT=" + JSON.stringify(keep ? "🔒 أدوات التحكم — اختر الآن شكل الشهادة ولونها<span>وبعد الاشتراك تكتب الأسماء وتحفظ شهادات كثيرة دفعة واحدة بالشكل الذي اخترته.</span>" : "🔒 أدوات التحكم — تفتح لك بعد الاشتراك<span>تعبّئ كل خانة بنفسك، وتغيّر الصيغة بين مؤنث ومذكر، وترفع شعارك وختمك، وتختار ما يناسبك، فيتغير التقرير أمامك مباشرة.</span>") + ";" + HEAD_JS + "var st=document.createElement('style');st.textContent=WM_LIGHT+" + JSON.stringify(css) + ";document.head.appendChild(st);";
 }
 
 /* ---------- المعالج الرئيسي ---------- */
@@ -863,10 +900,12 @@ export default {
       if (req.method === "GET" && !cookies(req).sid) {
         const pk = p.startsWith("/demo") ? "demo" : PUB_PAGES[p.replace(/\.html$/, "")];
         if (pk && !/\.[a-z0-9]+$/i.test(p.replace(/\.html$/, ""))) ctx.waitUntil(trackVisit(req, env, pk).catch(() => {}));
+        const dmx = p.match(/^\/demo\/(quiz|worksheet|picker|timer|dates|pdf-tools)$/);
+        if (dmx) ctx.waitUntil(trackVisit(req, env, "demo/" + dmx[1]).catch(() => {}));
       }
       if (p === "/_demo.js") return new Response(demoJs(DEMO_FORMS_ALL.includes(url.searchParams.get("f") || "") ? url.searchParams.get("f") : ""), { headers: { "content-type": "application/javascript; charset=utf-8", ...NOSTORE } });
-      const DEMO_FORMS = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio"];
-      const dm = p === "/demo" ? "index" : (/^\/demo\/[a-z]+$/.test(p) ? p.slice(6) : null);
+      const DEMO_FORMS = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio", "quiz", "worksheet", "picker", "timer", "dates", "pdf-tools"];
+      const dm = p === "/demo" ? "index" : (/^\/demo\/[a-z-]+$/.test(p) ? p.slice(6) : null);
       if (dm && (dm === "index" || DEMO_FORMS.includes(dm))) {
         const dr = await env.ASSETS.fetch(new Request(new URL("/" + dm + ".html", url), req));
         const dh = new Headers(dr.headers); dh.set("cache-control", "no-store");
@@ -897,6 +936,7 @@ export default {
         return Response.redirect(to.toString(), 302);
       }
       const res = await env.ASSETS.fetch(new Request(new URL(target, url), req));
+      if (!isFile && req.method === "GET" && FORM_NAMES[name.slice(1)] && s.user) ctx.waitUntil(env.DB.prepare("INSERT OR IGNORE INTO form_open(day,form,user_id) VALUES(?,?,?)").bind(riyadhDay(), name.slice(1), s.user.id).run().catch(() => {}));
       return page(res, !isFile && name !== "/account", isFile ? "" : name.replace(/^\//, ""));
     } catch (e) {
       return new Response("حدث خطأ مؤقت. حاول مرة أخرى.", { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } });
