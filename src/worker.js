@@ -914,12 +914,21 @@ export default {
         if (dmx && DEMO_FORMS_ALL.includes(dmx[1])) ctx.waitUntil(trackVisit(req, env, "demo/" + dmx[1]).catch(() => {}));
       }
       if (p === "/_demo.js") return new Response(demoJs(DEMO_FORMS_ALL.includes(url.searchParams.get("f") || "") ? url.searchParams.get("f") : ""), { headers: { "content-type": "application/javascript; charset=utf-8", ...NOSTORE } });
+      if (p === "/robots.txt") return new Response("User-agent: *\nAllow: /demo\nAllow: /subscribe\nAllow: /faq\nAllow: /terms\nDisallow: /api/\nDisallow: /admin\nDisallow: /login\nDisallow: /_\n\nSitemap: " + url.origin + "/sitemap.xml\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      if (p === "/sitemap.xml") {
+        const lm = riyadhDay(), u = (path, pr) => "<url><loc>" + url.origin + path + "</loc><lastmod>" + lm + "</lastmod><priority>" + pr + "</priority></url>";
+        return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + u("/demo", "1.0") + DEMO_FORMS_ALL.map(f => u("/demo/" + f, "0.7")).join("") + u("/subscribe", "0.8") + u("/faq", "0.5") + u("/terms", "0.3") + "</urlset>", { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      }
       const DEMO_FORMS = ["report", "strategy", "activity", "radio", "analysis", "remedial", "enrichment", "certificate", "visit", "plc", "parent", "environment", "waiting", "attendance", "minutes", "learning", "tracking", "grades", "gradesfinal", "portfolio", "quiz", "worksheet", "picker", "timer", "dates", "pdf-tools"];
       const dm = p === "/demo" ? "index" : (/^\/demo\/[a-z-]+$/.test(p) ? p.slice(6) : null);
       if (dm && (dm === "index" || DEMO_FORMS.includes(dm))) {
         const dr = await env.ASSETS.fetch(new Request(new URL("/" + dm + ".html", url), req));
         const dh = new Headers(dr.headers); dh.set("cache-control", "no-store");
+        const fnm = FORM_NAMES[dm] || "أدوات PDF", dsc = "معاينة نموذج «" + fnm + "» من مُيَسِّر التقارير المدرسية: نموذج عربي جاهز للطباعة والحفظ بصيغة PDF وWord.", ttl = fnm + " | مُيَسِّر التقارير المدرسية", cu = url.origin + "/demo/" + dm;
+        const seo = dm === "index" ? "" : '<link rel="canonical" href="' + cu + '"><meta name="description" content="' + dsc + '"><meta property="og:type" content="website"><meta property="og:site_name" content="مُيَسِّر التقارير المدرسية"><meta property="og:locale" content="ar_SA"><meta property="og:title" content="' + ttl + '"><meta property="og:description" content="' + dsc + '"><meta property="og:url" content="' + cu + '"><meta property="og:image" content="' + url.origin + '/og.png"><meta name="twitter:card" content="summary_large_image">';
         return new HTMLRewriter()
+          .on('meta[name="description"]', { element(e) { if (seo) e.remove(); } })
+          .on("head", { element(e) { if (seo) e.append(seo, { html: true }); } })
           .on("body", { element(e) { e.append('<script src="/_demo.js?f=' + (dm === "index" ? "" : dm) + '" defer></script>', { html: true }); } })
           .on("a", { element(e) {
             const h = e.getAttribute("href") || "", n = h.replace(/\.html$/, "");
@@ -934,7 +943,7 @@ export default {
       const isFile = /\.[a-z0-9]+$/i.test(p) && !/\.html$/i.test(p);
       const name = p.replace(/\.html$/i, "");
       const target = isFile ? p : (name === "/" ? "/index" : name) + ".html";
-      const open = (isFile && /^\/vendor\/(docx\.min|word)\.js$/.test(p)) || !isFile && (name === "/login" || name === "/admin" || name === "/terms" || name === "/subscribe" || name === "/forgot" || name === "/reset" || name === "/faq");
+      const open = (isFile && /^\/(vendor\/(docx\.min|word)\.js|og\.png)$/.test(p)) || !isFile && (name === "/login" || name === "/admin" || name === "/terms" || name === "/subscribe" || name === "/forgot" || name === "/reset" || name === "/faq");
       if (open) return page(await env.ASSETS.fetch(new Request(new URL(target, url), req)), false);
 
       const s = await getSession(req, env, ctx);
